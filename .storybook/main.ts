@@ -25,8 +25,15 @@ const config: StorybookConfig = {
       ...config.resolve,
       ...(zenSource ? { conditions: ['zen-source', 'module', 'browser', 'development|production'] } : {}),
       dedupe: ['react', 'react-dom'],
+      // The linked zen checkout's own packages can be newer than the ones zen is published
+      // against (its mafs meets a use-resize-observer with no default export): keep to ours.
+      ...(zenSource ? { alias: { ...(config.resolve?.alias as Record<string, string> | undefined), mafs: new URL('../node_modules/mafs', import.meta.url).pathname } } : {}),
     },
-    server: zenSource ? { ...config.server, fs: { ...config.server?.fs, allow: ['.', zenSource] } } : config.server,
+    // Vite doesn't watch node_modules, where the linked zen sits: watch it, so an edit in the
+    // zen checkout reloads here.
+    server: zenSource
+      ? { ...config.server, fs: { ...config.server?.fs, allow: ['.', zenSource] }, watch: { ...config.server?.watch, ignored: ['**/.git/**', '**/node_modules/!(@satoramoto)/**'] } }
+      : config.server,
     cacheDir: zenSource ? 'node_modules/.vite/storybook-zen' : 'node_modules/.vite/storybook',
   }),
 };
