@@ -1,0 +1,17 @@
+.cd-lic {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--size-caption);
+  font-weight: var(--weight-strong);
+  white-space: nowrap;
+  color: var(--cd-lic);
+  background: color-mix(in oklab, var(--cd-lic) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--cd-lic) 35%, transparent);
+}
+.cd-lic[data-tier='clear'] { --cd-lic: var(--success); }
+.cd-lic[data-tier='credit'] { --cd-lic: var(--accent); }
+.cd-lic[data-tier='limited'] { --cd-lic: var(--warning); }
+.cd-lic[data-tier='unclear'] { --cd-lic: var(--danger); }

@@ -2,8 +2,9 @@ import type { StorybookConfig } from '@storybook/react-vite';
 
 // Crate-Digger's Storybook. The app itself is plain HTML and JavaScript in `app/`, served
 // as-is at /crate-digger/ (`staticDirs`), so the App story shows exactly what ships.
-// Stories live in `stories/`, never in `app/`, so the Mac app and Live device builds
-// (which copy `app/`) never pick one up.
+// The rebuild on zen lives in `ui/` (model, parts, screens, each with its stories); the
+// Original story in `stories/` shows the shipping app beside it. Nothing here is in `app/`,
+// so the Mac app and Live device builds (which copy `app/`) never pick a story up.
 //
 // With `ZEN_SOURCE` set to a zen checkout (`npm run dev:zen`), zen resolves to that
 // checkout's source, hot-reloaded, and zen's own Storybook is composed in from
@@ -13,7 +14,7 @@ const zenStorybook = zenSource ? (process.env.ZEN_STORYBOOK_URL ?? 'http://local
 
 const config: StorybookConfig = {
   framework: '@storybook/react-vite',
-  stories: ['../stories/**/*.stories.@(ts|tsx)'],
+  stories: ['../stories/**/*.stories.@(ts|tsx)', '../ui/**/*.stories.@(ts|tsx)'],
   addons: ['@storybook/addon-docs'],
   staticDirs: [{ from: '../app', to: '/crate-digger' }],
   core: { disableTelemetry: true, disableWhatsNewNotifications: true },

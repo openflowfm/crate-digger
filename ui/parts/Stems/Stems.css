@@ -1,0 +1,29 @@
+.cd-stems { display: grid; align-content: start; gap: var(--space-4); padding: var(--space-5) var(--space-6); max-width: 960px; }
+.cd-card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--surface-1);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.cd-cardhead { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.cd-cardhead > div:first-child { display: grid; gap: 2px; min-width: 0; }
+.cd-stemlist { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.cd-cratefrom { display: grid; grid-template-columns: minmax(0, 1fr) auto 8em; align-items: center; gap: var(--space-3); padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); }
+.cd-cratefrom:hover { background: var(--surface-2); }
+.cd-cratefrom > :last-child { justify-self: end; }
+.cd-stemsetup { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.cd-stemsetup > :nth-child(2) { flex: 1; min-width: 200px; }
+.cd-stemrun { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: var(--space-3); }
+.cd-bar { height: 6px; border-radius: var(--radius-pill); background: var(--surface-3); overflow: hidden; }
+.cd-bar > div { height: 100%; background: var(--action); transition: width 0.2s; }
+.cd-stem { display: grid; grid-template-columns: auto auto 11em minmax(0, 1fr); align-items: center; gap: var(--space-2); padding: 2px var(--space-2); border-radius: var(--radius-control); }
+.cd-stem[data-off] { opacity: 0.55; }
+.cd-stemwave[data-quiet] { opacity: 0.25; }
+.cd-stembtns, .cd-stemall { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--space-2); }
+.cd-notice { padding: var(--space-3); border-radius: var(--radius-card); background: color-mix(in oklab, var(--warning) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--warning) 35%, transparent); }
+.cd-listhead { display: flex; align-items: baseline; gap: var(--space-3); }
+.cd-listhead h1 { margin: 0; }
+.cd-listhead > :last-child:not(:nth-child(2)) { margin-left: auto; }
+.cd-push { flex: 1; }

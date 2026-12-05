@@ -20,7 +20,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@satoramoto/zen": "github:satoramoto/zen#b555dcbda0027bed5948ee9cc7b372d1beef8e82",
+    "@satoramoto/zen": "github:satoramoto/zen#f91b17ff838a61ea5e361bab2c54c08ee08225c9",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
