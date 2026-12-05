@@ -8,13 +8,15 @@
 //   npm run manual -- --only Trim   one area again (its videos; the page is rebuilt whole)
 //
 // Options: --url (http://127.0.0.1:6006), --out (manual), --zen DIR (where zen's source is:
-// $ZEN_SOURCE, else node_modules/@satoramoto/zen), --pace MS (700), --hold MS (1800),
+// $ZEN_SOURCE, else node_modules/@satoramoto/zen), --pace MS (1100: the pause before each click), --glide MS
+// (650: the pointer's travel), --hold MS (2800),
 // --mode dark|light (dark: how Crate-Digger looks).
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
+import { withCursor } from './manual-cursor.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const { values } = parseArgs({
@@ -23,8 +25,9 @@ const { values } = parseArgs({
     out: { type: 'string', default: 'manual' },
     zen: { type: 'string', default: process.env.ZEN_SOURCE || path.join(ROOT, 'node_modules/@satoramoto/zen') },
     only: { type: 'string', default: '' },
-    pace: { type: 'string', default: '700' },
-    hold: { type: 'string', default: '1800' },
+    pace: { type: 'string', default: '1100' },
+    glide: { type: 'string', default: '650' },
+    hold: { type: 'string', default: '2800' },
     mode: { type: 'string', default: 'dark' },
   },
 });
@@ -91,32 +94,61 @@ try {
       if (e) wanted.push(e);
     }
   }
-  say(`Filming ${wanted.length} stories…`);
+  // A story that only shows a state, with no play, is a screenshot; the rest are filmed.
+  const played = wanted.filter(hasPlay), stills = wanted.filter((e) => !hasPlay(e));
   fs.mkdirSync(videos, { recursive: true });
+  const results = fs.existsSync(path.join(out, 'stories.json')) ? JSON.parse(fs.readFileSync(path.join(out, 'stories.json'), 'utf8')) : {};
+  say(`Screenshots of ${stills.length} stories…`);
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const e of stills) {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
+      const pg = await context.newPage();
+      await pg.goto(`${values.url}/iframe.html?id=${encodeURIComponent(e.id)}&viewMode=story&globals=mode:${values.mode}`, { waitUntil: 'networkidle' });
+      await pg.waitForTimeout(1500);
+      const file = `videos/${fileName(e.id)}.png`;
+      await pg.screenshot({ path: path.join(out, file) });
+      await context.close();
+      for (const old of ['mp4', 'jpg']) fs.rmSync(path.join(videos, `${fileName(e.id)}.${old}`), { force: true });
+      results[e.id] = { ok: true, problems: [], image: file };
+      say(`  ▣ ${e.title} / ${e.name}`);
+    }
+  } finally { await browser.close(); }
+
+  say(`Filming ${played.length} stories…`);
   const raw = path.join(out, '.raw');
   const recorded = await recordStories({
-    chromium, base: values.url, stories: wanted, out: raw, warm: true,
+    chromium: withCursor(chromium, { glide: Number(values.glide) }), base: values.url, stories: played, out: raw, warm: true,
     viewport: { width: 1280, height: 800 }, pace: Number(values.pace), hold: Number(values.hold), globals: { mode: values.mode },
     log: (r) => say(`  ${r.ok ? '✓' : '✗'} ${r.title} / ${r.name}${r.ok ? '' : `: ${r.problems[0]}`}`),
   });
 
   // Each video as an MP4 from its first frame, and a poster.
-  const results = fs.existsSync(path.join(out, 'stories.json')) ? JSON.parse(fs.readFileSync(path.join(out, 'stories.json'), 'utf8')) : {};
   for (const r of recorded) {
     if (!r.video) continue;
     const stem = path.join(videos, fileName(r.id));
     const ss = (r.startMs / 1000).toFixed(2);
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', ss, '-i', r.video, '-c:v', 'libx264', '-crf', '26', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', `${stem}.mp4`]);
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-sseof', '-0.3', '-i', `${stem}.mp4`, '-frames:v', '1', '-q:v', '4', `${stem}.jpg`]);
+    fs.rmSync(path.join(videos, `${fileName(r.id)}.png`), { force: true });
     results[r.id] = { ok: r.ok, problems: r.problems, video: `videos/${fileName(r.id)}.mp4`, poster: `videos/${fileName(r.id)}.jpg`, seconds: Math.round((r.ms - r.startMs) / 1000) };
   }
   fs.rmSync(raw, { recursive: true, force: true });
   fs.writeFileSync(path.join(out, 'stories.json'), JSON.stringify(results, null, 2) + '\n');
   fs.writeFileSync(path.join(out, 'index.html'), page(results));
   const failed = recorded.filter((r) => !r.ok);
-  say(`\nWrote ${path.relative(ROOT, path.join(out, 'index.html'))}: ${Object.keys(results).length} videos${failed.length ? `, ${failed.length} whose play failed (filmed anyway)` : ''}.`);
+  say(`\nWrote ${path.relative(ROOT, path.join(out, 'index.html'))}: ${Object.values(results).filter((r) => r.video).length} videos and ${Object.values(results).filter((r) => r.image).length} screenshots${failed.length ? `, ${failed.length} whose play failed (filmed anyway)` : ''}.`);
 } finally {
   if (child) try { process.kill(-child.pid, 'SIGTERM'); } catch {}
+}
+
+// Does the story's export in its file have a play function?
+function hasPlay(e) {
+  const src = fs.readFileSync(path.join(ROOT, e.importPath), 'utf8');
+  const at = src.indexOf(`export const ${e.exportName}`);
+  if (at < 0) return true;
+  const next = src.indexOf('\nexport const ', at + 1);
+  return /\bplay\s*:/.test(src.slice(at, next < 0 ? undefined : next));
 }
 
 // ---- The page ----
@@ -133,7 +165,7 @@ function page(results) {
       const list = features.length > 1 ? `<ul>${features.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : `<p>${esc(features[0])}</p>`;
       if (!r) { later.push(...features); continue; }
       cards.push(`<article class="feature" id="${slug(a.heading)}-${slug(name)}">
-  <video src="${r.video}" poster="${r.poster}" controls muted playsinline preload="none"></video>
+  ${r.image ? `<img src="${r.image}" alt="${esc(name)}" loading="lazy">` : `<video src="${r.video}" poster="${r.poster}" controls muted playsinline preload="none"></video>`}
   <div class="text"><h3>${esc(name)}</h3>${list}</div>
 </article>`);
     }
@@ -162,7 +194,7 @@ function page(results) {
   section { padding-top: 32px; scroll-margin-top: 48px; }
   h2 { font-size: 20px; margin: 0 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--line); color: var(--gold); }
   .feature { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 48px; }
-  .feature video { width: 100%; border-radius: 8px; border: 1px solid var(--line); background: var(--raised); aspect-ratio: 16 / 10; }
+  .feature video, .feature img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); background: var(--raised); aspect-ratio: 16 / 10; }
   h3 { margin: 4px 0 8px; font-size: 16px; }
   .text p, .text ul { margin: 0; color: var(--soft); }
   .text ul { padding-left: 18px; }
