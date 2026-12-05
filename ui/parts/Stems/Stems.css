@@ -1,4 +1,4 @@
-.cd-stems { display: grid; align-content: start; gap: var(--cd-gap); padding: var(--space-2) 0 var(--space-4); max-width: 960px; }
+.cd-stems { display: grid; align-content: start; gap: var(--space-3); max-width: 960px; }
 .cd-card {
   display: grid;
   gap: var(--space-3);

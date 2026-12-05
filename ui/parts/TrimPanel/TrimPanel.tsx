@@ -98,7 +98,7 @@ export function TrimPanel({ find, sel, playhead, playing, live, onSel, onSeek, o
     </div>
   );
   return (
-    <Surface layer="raised" radius="card" className="cd-trim">
+    <div className="cd-trim">
       <div className="cd-trimhead">
         <Text role="label" weight="strong">Grab a section</Text>
         <Text role="caption" tone="muted">Drag the start bar (tab at top) and end bar (tab at bottom). Click to listen from any spot. Space plays from the start bar.</Text>
@@ -137,6 +137,6 @@ export function TrimPanel({ find, sel, playhead, playing, live, onSel, onSeek, o
         {find.source === 'mine' && <Button variant="secondary" label={wholeInCrate ? '✓ Whole file in crate' : 'Add whole file'} onPress={onAddWhole} />}
         <Button variant="primary" label="Add section to crate" onPress={onAdd} />
       </div>
-    </Surface>
+    </div>
   );
 }

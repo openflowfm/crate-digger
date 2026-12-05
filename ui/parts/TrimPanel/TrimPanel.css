@@ -1,4 +1,4 @@
-.cd-trim { display: grid; gap: var(--space-3); margin: 0 var(--space-2) var(--space-2); padding: var(--mat-plate-inset); padding-top: var(--space-3); }
+.cd-trim { display: grid; gap: var(--space-3); padding: var(--space-2) var(--mat-plate-inset) var(--mat-plate-inset); }
 .cd-readout { display: inline-flex; align-items: center; height: var(--control-h); padding: 0 var(--space-2); border-radius: var(--radius-input); }
 .cd-trimhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); }
 .cd-srclink { margin-left: auto; }

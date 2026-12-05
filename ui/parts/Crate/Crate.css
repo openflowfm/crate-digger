@@ -6,13 +6,14 @@
   overflow-y: auto;
 }
 .cd-crate h2 { margin: 0; }
-.cd-crateitems { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.cd-crateitems { list-style: none; margin: 0; padding: var(--space-1); display: grid; }
+.cd-crateitem + .cd-crateitem { box-shadow: inset 0 var(--border-width) 0 var(--border); }
 .cd-crateitem {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-2);
 }
 .cd-livebox { padding: var(--space-2); }
 .cd-cratebtns, .cd-livebox { display: grid; gap: var(--space-2); }

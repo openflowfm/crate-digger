@@ -20,28 +20,28 @@ export function Crate({ items, live, liveWhere, onRemove, onAddFiles, onStems, o
   onLiveAll?: () => void;
 }) {
   return (
-    <Surface as="aside" layer="base" radius="card" className="cd-crate" id="crate" aria-label="Your crate">
+    <Surface as="aside" layer="raised" radius="card" className="cd-crate" id="crate" aria-label="Your crate">
       <Text role="heading" as="h2">Your crate</Text>
       {items.length === 0 && (
         <Text role="label" tone="muted">Empty. Add loops or grab sections of records and they land here. You can also drop audio files onto the window.</Text>
       )}
       {items.length > 0 && (
-        <ul className="cd-crateitems">
+        <Surface as="ul" material="well" radius="input" className="cd-crateitems">
           {items.map((c, i) => (
-            <Surface as="li" layer="raised" key={c.key} className="cd-crateitem">
+            <li key={c.key} className="cd-crateitem">
               <div>
                 <Text role="label" weight="strong" truncate>{c.title}</Text>
                 <Text role="caption" tone="muted">{where(c)}</Text>
               </div>
               <Button size="icon" variant="quiet" title="Remove from crate" icon={<CloseIcon />} onPress={() => onRemove(i)} />
-            </Surface>
+            </li>
           ))}
-        </ul>
+        </Surface>
       )}
       <div className="cd-cratebtns">
         <Button variant="secondary" label="Add your own files…" onPress={onAddFiles} />
         {live && (
-          <Surface material="well" radius="card" className="cd-livebox">
+          <Surface material="well" radius="input" className="cd-livebox">
             <Select label="Send to Live puts clips" items={['in the next empty Session slot', 'in the Arrangement, at the playhead']} index={liveWhere === 'arrangement' ? 1 : 0} onChange={(i) => onLiveWhere?.(i ? 'arrangement' : 'session')} />
             {items.length > 0 && <Button variant="secondary" label={`Send ${items.length} to Live`} onPress={() => onLiveAll?.()} />}
           </Surface>

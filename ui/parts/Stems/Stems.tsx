@@ -15,7 +15,7 @@ function FromCrate({ crate, jobs, onQueue, onAddFiles }: { crate: CrateItem[]; j
   const jobFor = (c: CrateItem) => jobs.find((j) => j.item.key === c.key);
   const waiting = items.filter((c) => !jobFor(c));
   return (
-    <Surface as="section" layer="base" radius="card" className="cd-card">
+    <Surface as="section" layer="raised" radius="card" className="cd-card">
       <div className="cd-cardhead">
         <div>
           <Text role="label" weight="strong">From your crate</Text>
@@ -71,7 +71,7 @@ export function StemJobCard({ job, engineOk, live, playing, onModel, onRun, onCa
   const kept = stemItems(job).length;
   const secs = Math.max(5, Math.round(len / model.speed + 6));
   return (
-    <Surface as="section" layer="base" radius="card" className="cd-card" data-state={job.state}>
+    <Surface as="section" layer="raised" radius="card" className="cd-card" data-state={job.state}>
       <div className="cd-cardhead">
         <div>
           <Text role="label" weight="strong">{it.title}</Text>

@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { Button, Text } from '@satoramoto/zen';
+import { Surface, Text } from '@satoramoto/zen';
 import { sourceName, trackOf } from '../../model/fixtures';
 import { clock } from '../../model/store';
 import type { Find } from '../../model/types';
-import { ChevronIcon, PauseIcon, PlayIcon } from '../Icons/Icons';
+import { CheckIcon, ChevronIcon } from '../Icons/Icons';
+import { PlayButton } from '../PlayButton/PlayButton';
 import { LicenseTag } from '../LicenseTag/LicenseTag';
 import { MiniWave } from '../Wave/Wave';
 import './ResultRow.css';
@@ -27,8 +28,10 @@ export function ResultRow({ find, open, playing, progress, inCrate, onOpen, onPl
 }) {
   const t = trackOf(find);
   const meta = [find.source === 'mine' ? null : sourceName(find), find.creator, find.year, find.tracks.length > 1 ? `${find.tracks.length} tracks` : null].filter(Boolean).join(' · ');
+  // An open row is a card lifted off the panel, with its trim panel inside.
+  const Root = open ? Surface : 'div';
   return (
-    <div className="cd-row" data-open={open || undefined}>
+    <Root {...(open ? { layer: 'raised' as const, radius: 'card' as const } : {})} className="cd-row" data-open={open || undefined} data-playing={playing || undefined}>
       <div
         className="cd-rowmain"
         role="button"
@@ -38,9 +41,7 @@ export function ResultRow({ find, open, playing, progress, inCrate, onOpen, onPl
         onClick={onOpen}
         onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), onOpen())}
       >
-        <span onClick={(e) => e.stopPropagation()}>
-          <Button size="icon" variant="quiet" title={playing ? 'Pause' : 'Play'} icon={playing ? <PauseIcon /> : <PlayIcon />} onPress={onPlay} />
-        </span>
+        <PlayButton playing={playing} onPress={onPlay} />
         <div className="cd-rowinfo">
           <Text role="body" weight="strong" truncate>{find.title}</Text>
           <div className="cd-rowmeta">
@@ -50,10 +51,10 @@ export function ResultRow({ find, open, playing, progress, inCrate, onOpen, onPl
         </div>
         <MiniWave seed={find.seed} duration={t.duration} progress={progress} onSeek={onSeek} />
         <Text role="label" tone="muted" tabular className="cd-len">{clock(t.duration)}</Text>
-        <Text role="caption" tone="accent" className="cd-incrate">{inCrate ? '✓ In crate' : ''}</Text>
+        <span className="cd-incrate">{inCrate && <span className="cd-chip"><CheckIcon /><span>In crate</span></span>}</span>
         <ChevronIcon open={open} tone="muted" />
       </div>
       {open && children}
-    </div>
+    </Root>
   );
 }

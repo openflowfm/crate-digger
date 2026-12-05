@@ -31,8 +31,14 @@ function Home({ s, d }: { s: AppState; d: Dispatch }) {
     <main className="cd-home">
       <img src={logo} alt="" width={300} height={190} />
       <Text role="display" as="h1" className="cd-wordmark">Crate-Digger</Text>
-      <SearchBar big value={s.query} onInput={(text) => d({ type: 'query', text })} onDig={() => d({ type: 'dig' })} />
-      <Button variant="quiet" label="Or add your own files" onPress={() => d({ type: 'add-files' })} />
+      <Text role="body" tone="muted" className="cd-tagline">Describe a sound. Dig the free archives. Keep the part you want.</Text>
+      <Surface layer="float" radius="card" className="cd-composer">
+        <SearchBar big value={s.query} onInput={(text) => d({ type: 'query', text })} onDig={() => d({ type: 'dig' })} />
+        <div className="cd-homefoot">
+          <Text role="caption" tone="muted"><kbd className="cd-kbd">↵</kbd> to dig</Text>
+          <Button variant="quiet" compact label="Or add your own files" onPress={() => d({ type: 'add-files' })} />
+        </div>
+      </Surface>
     </main>
   );
 }
@@ -89,7 +95,7 @@ function Results({ s, d }: { s: AppState; d: Dispatch }) {
               <Text role="label" tone="muted">{s.mine.length} from your computer</Text>
               <Button variant="quiet" compact label="Add more…" onPress={() => d({ type: 'add-files' })} />
             </div>
-            <Surface layer="base" radius="card" className="cd-rows">{s.mine.map((f) => <Row key={f.id} f={f} s={s} d={d} />)}</Surface>
+            <div className="cd-rows">{s.mine.map((f) => <Row key={f.id} f={f} s={s} d={d} />)}</div>
           </>
         )}
         {(s.query || !s.mine.length) && (
@@ -104,7 +110,7 @@ function Results({ s, d }: { s: AppState; d: Dispatch }) {
         ) : !s.query ? (
           s.mine.length ? null : <Text role="label" tone="muted">Search above to dig for sounds.</Text>
         ) : visible.length ? (
-          <Surface layer="base" radius="card" className="cd-rows">{visible.map((f) => <Row key={f.id} f={f} s={s} d={d} />)}</Surface>
+          <div className="cd-rows">{visible.map((f) => <Row key={f.id} f={f} s={s} d={d} />)}</div>
         ) : (
           <Text role="label" tone="muted">Nothing found. Try fewer or simpler words, like “jazz piano”.</Text>
         )}
@@ -140,7 +146,7 @@ function Done({ s, d }: { s: AppState; d: Dispatch }) {
   );
 }
 
-/** Crate-Digger, on zen: the sidebar, the screen you're on, the crate, the player and the dialogs. */
+/** Crate-Digger, on zen: the sidebar on the ground, and one panel holding the screen you're on, with the player floating over its foot. */
 export function App({ initial }: { initial: AppState }) {
   const { state: s, dispatch: d } = useCrateDigger(initial);
   const [stemPlaying, setStemPlaying] = useState<{ job: string; stem: string } | null>(null);
@@ -168,12 +174,13 @@ export function App({ initial }: { initial: AppState }) {
         onNav={onNav}
         onSource={(id, on) => d({ type: 'source', id, on })}
       />
-      <div className="cd-main">
+      <Surface layer="base" radius="card" className="cd-panel">
         {s.screen !== 'home' && (
-          <Surface as="header" layer="base" radius="card" className="cd-top">
+          <header className="cd-top">
             <SearchBar value={s.query} onInput={(text) => d({ type: 'query', text })} onDig={() => d({ type: 'dig' })} />
-          </Surface>
+          </header>
         )}
+      <div className="cd-main">
         {s.screen === 'home' && <Home s={s} d={d} />}
         {s.screen === 'results' && <Results s={s} d={d} />}
         {s.screen === 'done' && s.result && <Done s={s} d={d} />}
@@ -205,6 +212,7 @@ export function App({ initial }: { initial: AppState }) {
         )}
       </div>
       <PlayerBar find={last} playing={!!s.playingId && s.playingId === s.lastPlayedId} playhead={s.playhead} onPlay={() => last && d({ type: 'play', id: last.id })} />
+      </Surface>
       {s.exportOpen && (
         <ExportDialog
           title={exportTitle}

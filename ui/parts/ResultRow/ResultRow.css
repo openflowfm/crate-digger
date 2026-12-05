@@ -1,27 +1,45 @@
-.cd-row { min-width: 0; container-type: inline-size; }
-.cd-row + .cd-row { box-shadow: inset 0 var(--border-width) 0 var(--border); }
-.cd-row[data-open] { background: color-mix(in oklab, var(--text-1) 3%, transparent); }
+/* Rows lie straight on the panel, with air between them instead of rules. */
+.cd-row { min-width: 0; container-type: inline-size; border-radius: var(--radius-card); }
+.cd-row[data-open] { margin: var(--space-2) 0; }
 .cd-rowmain {
   display: grid;
-  grid-template-columns: auto minmax(10rem, 1fr) minmax(80px, 160px) 3.5em 5.5em auto;
+  grid-template-columns: auto minmax(10rem, 1fr) minmax(80px, 180px) 3.5em 6.5em auto;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4);
   padding: var(--space-2) var(--space-3);
   cursor: pointer;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-card);
+  transition: background 0.12s;
 }
-.cd-rowmain:hover { background: color-mix(in oklab, var(--text-1) 5%, transparent); }
+.cd-rowmain:hover { background: color-mix(in oklab, var(--text-1) 4%, transparent); }
+.cd-row[data-open] > .cd-rowmain:hover { background: none; }
 .cd-rowmain:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
-.cd-rowinfo { min-width: 0; display: grid; gap: 2px; }
+.cd-rowinfo { min-width: 0; display: grid; gap: 3px; }
 .cd-rowmeta > .cd-lic { flex-shrink: 0; }
 .cd-rowmeta { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .cd-len { text-align: right; font-family: var(--font-mono); }
-.cd-incrate { white-space: nowrap; }
+.cd-incrate { display: flex; justify-content: flex-end; white-space: nowrap; }
+.cd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 var(--space-2) 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--selected);
+  color: var(--selected-text);
+  font-size: var(--size-caption);
+  font-weight: var(--weight-medium, 500);
+}
+.cd-chip > svg { width: 12px; height: 12px; }
+/* The small waveform lies bare on the row, quiet until its sound plays. */
+.cd-rowmain > .cd-mini { height: 28px; opacity: 0.7; transition: opacity 0.12s; }
+.cd-rowmain:hover > .cd-mini, .cd-row[data-playing] .cd-mini, .cd-row[data-open] .cd-mini { opacity: 1; }
 
 /* A narrow row: the waveform goes, then "In crate" folds into a tick. */
 @container (max-width: 560px) {
-  .cd-rowmain { grid-template-columns: auto minmax(0, 1fr) 3.5em auto auto; }
+  .cd-rowmain { grid-template-columns: auto minmax(0, 1fr) 3.5em auto auto; gap: var(--space-3); }
   .cd-rowmain > .cd-mini { display: none; }
+  .cd-chip { padding: 0 5px; }
+  .cd-chip > span { display: none; }
 }
-/* The small waveform sits in a groove. */
-.cd-rowmain > .cd-mini { padding: 2px var(--space-2); box-sizing: border-box; height: 32px; border-radius: var(--radius-input); background: var(--mat-well-texture), var(--mat-well-fill); box-shadow: var(--mat-well-shadow); }
