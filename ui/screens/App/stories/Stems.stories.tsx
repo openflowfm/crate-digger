@@ -17,7 +17,7 @@ export const FromTheCrate: Story = {
 };
 
 export const Separate: Story = {
-  name: 'Separate',
+  name: 'Separate', tags: ['trailer'],
   args: { initial: withCrate({ screen: 'stems', stems: { engine: 'ready', jobs: [stemJobAt(0)] } }) },
   play: async ({ canvasElement }) => {
     const c = ui(canvasElement);

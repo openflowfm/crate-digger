@@ -5,7 +5,7 @@ import { appMeta, type Story, results, ui, button, toast } from './kit';
 export default { ...appMeta, title: 'Crate-Digger/Your files' };
 
 export const AddFiles: Story = {
-  name: 'Add files',
+  name: 'Add files', tags: ['guide'],
   play: async ({ canvasElement }) => {
     const c = ui(canvasElement);
     await userEvent.click(button(canvasElement, 'Or add your own files'));

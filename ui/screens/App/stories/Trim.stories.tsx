@@ -3,7 +3,7 @@ import { appMeta, type Story, results, album, chords, loop, tape, stab, opened, 
 
 export default { ...appMeta, title: 'Crate-Digger/Trim' };
 
-export const TrimPanel: Story = { name: 'Open the trim panel', args: { initial: opened(album.id, { start: 41.2, end: 49.6 }) } };
+export const TrimPanel: Story = { name: 'Open the trim panel', tags: ['guide'], args: { initial: opened(album.id, { start: 41.2, end: 49.6 }) } };
 
 export const OpenByClicking: Story = {
   name: 'Click a result',
@@ -20,7 +20,7 @@ export const ShortSound: Story = { name: 'Short sound', args: { initial: opened(
 export const PickATrack: Story = { name: 'Pick a track', args: { initial: opened(album.id, { start: 0, end: 8 }) } };
 
 export const Nudge: Story = {
-  name: 'Nudge',
+  name: 'Nudge', tags: ['trailer', 'guide'],
   args: { initial: opened(album.id, { start: 41.2, end: 49.6 }) },
   play: async ({ canvasElement }) => {
     const c = ui(canvasElement);
@@ -35,7 +35,7 @@ export const KeyAndBpm: Story = { name: 'Key and BPM', args: { initial: opened(l
 export const NoSteadyBeat: Story = { name: 'No steady beat', args: { initial: opened(tape.id, { start: 312.5, end: 320.9 }) } };
 
 export const AddToCrate: Story = {
-  name: 'Add to crate',
+  name: 'Add to crate', tags: ['trailer', 'guide'],
   args: { initial: opened(album.id, { start: 41.2, end: 49.6 }) },
   play: async ({ canvasElement }) => {
     const c = ui(canvasElement);
