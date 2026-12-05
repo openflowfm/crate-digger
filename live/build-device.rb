@@ -9,6 +9,7 @@ require 'fileutils'
 
 HERE = File.expand_path(__dir__)
 PROJECT = File.expand_path('..', HERE)
+WEB = File.join(PROJECT, 'app') # the app's own files
 DEST = ARGV[0] || File.join(Dir.home, 'Music', 'Ableton', 'User Library', 'Presets', 'Audio Effects', 'Max Audio Effect', 'Crate-Digger')
 URL = 'http://127.0.0.1:8418/'
 
@@ -101,9 +102,9 @@ FileUtils.rm_rf(DEST)
 FileUtils.mkdir_p(File.join(DEST, 'app', 'js'))
 File.binwrite(File.join(DEST, 'Crate-Digger.amxd'), amxd)
 %w[crate-digger-helper.js crate-digger-live.js stems-host.js save-host.js].each { |f| FileUtils.cp(File.join(HERE, f), DEST) }
-%w[index.html style.css].each { |f| FileUtils.cp(File.join(PROJECT, f), File.join(DEST, 'app')) }
-Dir[File.join(PROJECT, 'js', '*.js')].each { |f| FileUtils.cp(f, File.join(DEST, 'app', 'js')) }
+%w[index.html style.css].each { |f| FileUtils.cp(File.join(WEB, f), File.join(DEST, 'app')) }
+Dir[File.join(WEB, 'js', '*.js')].each { |f| FileUtils.cp(f, File.join(DEST, 'app', 'js')) }
 FileUtils.mkdir_p(File.join(DEST, 'app', 'img'))
-Dir[File.join(PROJECT, 'img', '*')].each { |f| FileUtils.cp(f, File.join(DEST, 'app', 'img')) }
+Dir[File.join(WEB, 'img', '*')].each { |f| FileUtils.cp(f, File.join(DEST, 'app', 'img')) }
 FileUtils.cp(File.join(DEST, 'Crate-Digger.amxd'), File.join(HERE, 'Crate-Digger.amxd')) unless ARGV[0]
 puts 'Installed Crate-Digger in: ' + DEST

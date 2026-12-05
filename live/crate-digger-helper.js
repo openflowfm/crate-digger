@@ -18,9 +18,9 @@ const os = require('os');
 const PORT = 8418;
 const SAVE_ROOT = path.join(os.homedir(), 'Music', 'Crate-Digger', 'Sent to Live');
 
-// The app's files sit in ./app next to this script (installed device), or one
-// folder up (while working on the project).
-const APP_DIR = [path.join(__dirname, 'app'), path.join(__dirname, '..')]
+// The app's files sit in ./app next to this script (installed device), or in the
+// project's app folder (while working on the project).
+const APP_DIR = [path.join(__dirname, 'app'), path.join(__dirname, '..', 'app')]
   .find((d) => fs.existsSync(path.join(d, 'index.html')));
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',

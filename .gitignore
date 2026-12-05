@@ -5,3 +5,10 @@ desktop/vendor/*.zip
 desktop/vendor/*.part
 .DS_Store
 .tools/
+
+# Node and Storybook
+node_modules/
+storybook-static/
+
+# The generated user manual (npm run manual)
+manual/

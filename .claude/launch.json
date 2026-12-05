@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "storybook", "runtimeExecutable": "mise", "runtimeArgs": ["x", "--", "npx", "storybook", "dev", "-p", "6006", "--no-open"], "port": 6006 },
+    { "name": "app", "runtimeExecutable": "/usr/bin/ruby", "runtimeArgs": ["server/server.rb", "8417"], "port": 8417 }
+  ]
+}

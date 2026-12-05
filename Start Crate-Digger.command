@@ -10,4 +10,4 @@ if lsof -nP -iTCP:$PORT -sTCP:LISTEN >/dev/null 2>&1; then
   exit 0
 fi
 ( sleep 1; open -a "Google Chrome" "http://localhost:$PORT" 2>/dev/null || open "http://localhost:$PORT" ) &
-exec /usr/bin/ruby server.rb $PORT
+exec /usr/bin/ruby server/server.rb $PORT

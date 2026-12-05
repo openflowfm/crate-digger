@@ -1,0 +1,44 @@
+{
+  "name": "@openflow/crate-digger",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Crate-Digger: dig free archives, grab sections, separate stems, export WAVs.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/openflowfm/crate-digger.git"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "app": "/usr/bin/ruby server/server.rb \"${PORT:-8417}\"",
+    "storybook": "storybook dev -p \"${STORYBOOK_PORT:-6006}\" --no-open",
+    "dev": "scripts/dev.sh",
+    "dev:zen": "ZEN_SOURCE=\"${ZEN_SOURCE:-$HOME/Code/zen}\" scripts/dev.sh",
+    "build-storybook": "storybook build --quiet -o storybook-static",
+    "typecheck": "tsc -p tsconfig.json",
+    "manual": "node scripts/manual.mjs"
+  },
+  "dependencies": {
+    "@satoramoto/zen": "github:satoramoto/zen#f91b17ff838a61ea5e361bab2c54c08ee08225c9",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@storybook/addon-docs": "^10.6.9",
+    "@storybook/react-vite": "^10.6.9",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.2.7",
+    "@vitejs/plugin-react": "^6.3.0",
+    "storybook": "^10.6.9",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "@types/node": "^26.6.11"
+  },
+  "allowScripts": {
+    "@satoramoto/zen@0.1.0": true,
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true
+  }
+}
