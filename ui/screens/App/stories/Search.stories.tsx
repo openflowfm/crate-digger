@@ -4,10 +4,10 @@ import { appMeta, type Story, results, ui, button } from './kit';
 
 export default { ...appMeta, title: 'Crate-Digger/Search' };
 
-export const Home: Story = { name: 'Home' };
+export const Home: Story = { name: 'Home', tags: ['guide'] };
 
 export const Dig: Story = {
-  name: 'Dig',
+  name: 'Dig', tags: ['trailer', 'guide'],
   play: async ({ canvasElement }) => {
     const c = ui(canvasElement);
     await userEvent.type(c.getByLabelText('Describe a sound'), QUERY);
@@ -27,7 +27,7 @@ export const LicenseTags: Story = {
 };
 
 export const Sources: Story = {
-  name: 'Sources',
+  name: 'Sources', tags: ['trailer'],
   args: { initial: results() },
   play: async ({ canvasElement }) => {
     const c = ui(canvasElement);

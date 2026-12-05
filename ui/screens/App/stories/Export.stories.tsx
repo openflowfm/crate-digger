@@ -7,7 +7,7 @@ export default { ...appMeta, title: 'Crate-Digger/Export' };
 export const ExportWindow: Story = { name: 'Export window', args: { initial: withCrate({ exportOpen: true }) } };
 
 export const ExportTheCrate: Story = {
-  name: 'Export the crate',
+  name: 'Export the crate', tags: ['trailer', 'guide'],
   args: { initial: withCrate() },
   play: async ({ canvasElement }) => {
     const c = ui(canvasElement);

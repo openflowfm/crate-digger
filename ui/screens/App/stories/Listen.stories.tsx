@@ -4,7 +4,7 @@ import { appMeta, type Story, results, chords, ui, button } from './kit';
 export default { ...appMeta, title: 'Crate-Digger/Listen' };
 
 export const PlayAResult: Story = {
-  name: 'Play a result',
+  name: 'Play a result', tags: ['guide'],
   args: { initial: results() },
   play: async ({ canvasElement }) => {
     const c = ui(canvasElement);
