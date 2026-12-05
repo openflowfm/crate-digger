@@ -6,7 +6,8 @@ require_relative 'stems'
 require_relative 'saving'
 
 port = (ARGV[0] || 8417).to_i
-root = File.expand_path(File.dirname(__FILE__))
+# Only the app's own files (../app) are served: not the repo, its .git or this helper's source.
+root = File.expand_path('../app', __dir__)
 
 server = WEBrick::HTTPServer.new(
   Port: port, BindAddress: '127.0.0.1', DocumentRoot: root,
