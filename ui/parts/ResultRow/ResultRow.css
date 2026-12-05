@@ -1,8 +1,8 @@
-.cd-row { min-width: 0; border-bottom: 1px solid var(--border); }
+.cd-row { min-width: 0; container-type: inline-size; border-bottom: 1px solid var(--border); }
 .cd-row[data-open] { background: var(--surface-1); }
 .cd-rowmain {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(80px, 160px) 3.5em 5.5em auto;
+  grid-template-columns: auto minmax(10rem, 1fr) minmax(80px, 160px) 3.5em 5.5em auto;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
@@ -12,6 +12,13 @@
 .cd-rowmain:hover { background: var(--surface-2); }
 .cd-rowmain:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .cd-rowinfo { min-width: 0; display: grid; gap: 2px; }
+.cd-rowmeta > .cd-lic { flex-shrink: 0; }
 .cd-rowmeta { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .cd-len { text-align: right; font-family: var(--font-mono); }
 .cd-incrate { white-space: nowrap; }
+
+/* A narrow row: the waveform goes, then "In crate" folds into a tick. */
+@container (max-width: 560px) {
+  .cd-rowmain { grid-template-columns: auto minmax(0, 1fr) 3.5em auto auto; }
+  .cd-rowmain > .cd-mini { display: none; }
+}

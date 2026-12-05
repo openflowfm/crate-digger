@@ -7,7 +7,7 @@ and flows as the shipping app (`app/`, still unchanged and shown as
 fixed catalogue of finds, the export folder, mix[flow]'s engine and the Live device, so
 each story is the feature itself, played the way you'd use it, and the same every time.
 
-A new feature gets a line here and a story in `ui/screens/App/App.stories.tsx`.
+A new feature gets a line here and a story in its area's file in `ui/screens/App/stories/`.
 
 ## Searching (`Crate-Digger/Search`)
 

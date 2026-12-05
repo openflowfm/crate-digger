@@ -9,7 +9,11 @@ const preview: Preview = {
   // Crate-Digger's own pack (zen's `crate-digger`) by default; the toolbar still switches.
   initialGlobals: { ...libraryInitialGlobals, theme: 'crate-digger' },
   decorators: [withStoryFrame, withLibraryTheme],
-  parameters: { layout: 'fullscreen' },
+  parameters: {
+    layout: 'fullscreen',
+    // The app's features in the order you'd use them, after the shipping app.
+    options: { storySort: { order: ['Crate-Digger', ['Original', 'Search', 'Listen', 'Trim', 'Your files', 'Crate', 'Export', 'Stems', 'Live', 'Settings'], 'Zen'] } },
+  },
 };
 
 export default preview;
