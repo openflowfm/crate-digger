@@ -9,3 +9,6 @@ desktop/vendor/*.part
 # Node and Storybook
 node_modules/
 storybook-static/
+
+# The generated user manual (npm run manual)
+manual/

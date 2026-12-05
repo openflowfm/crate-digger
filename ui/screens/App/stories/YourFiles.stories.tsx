@@ -1,6 +1,6 @@
 import { expect, userEvent } from 'storybook/test';
 import { MY_FILES, initialState } from '../../../model/fixtures';
-import { appMeta, type Story, results, ui, button } from './kit';
+import { appMeta, type Story, results, ui, button, toast } from './kit';
 
 export default { ...appMeta, title: 'Crate-Digger/Your files' };
 
@@ -28,6 +28,6 @@ export const AlreadyAdded: Story = {
   args: { initial: initialState({ screen: 'results', mine: MY_FILES }) },
   play: async ({ canvasElement }) => {
     await userEvent.click(button(canvasElement, 'Add more…'));
-    await expect(await ui(canvasElement).findByText('Those are already in Your files.')).toBeVisible();
+    await toast(canvasElement, 'Those are already in Your files.');
   },
 };

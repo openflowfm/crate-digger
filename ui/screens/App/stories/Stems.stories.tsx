@@ -1,6 +1,6 @@
 import { expect, userEvent } from 'storybook/test';
 import { separated, withCrate } from '../../../model/fixtures';
-import { appMeta, type Story, ui, button, stemJobAt } from './kit';
+import { appMeta, type Story, ui, button, stemJobAt, toast } from './kit';
 
 export default { ...appMeta, title: 'Crate-Digger/Stems' };
 
@@ -21,8 +21,8 @@ export const Separate: Story = {
   args: { initial: withCrate({ screen: 'stems', stems: { engine: 'ready', jobs: [stemJobAt(0)] } }) },
   play: async ({ canvasElement }) => {
     const c = ui(canvasElement);
-    await userEvent.click(button(canvasElement, 'Separate'));
-    await expect(await c.findByRole('status')).toBeVisible();
+    await userEvent.click(c.getAllByRole('button', { name: 'Separate' }).at(-1)!);
+    await expect(await c.findByText(/ · \d+%$/)).toBeVisible();
     await expect(await c.findByText(/Separated with/, {}, { timeout: 4000 })).toBeVisible();
     await expect(c.getByRole('checkbox', { name: 'Keep vocals' })).not.toBeChecked();
   },
@@ -40,6 +40,6 @@ export const StemsToCrate: Story = {
   args: Separated.args,
   play: async ({ canvasElement }) => {
     await userEvent.click(ui(canvasElement).getAllByRole('button', { name: 'Add 3 to crate' })[0]);
-    await expect(await ui(canvasElement).findByText('✓ Added 3 stems to your crate')).toBeVisible();
+    await toast(canvasElement, '✓ Added 3 stems to your crate');
   },
 };

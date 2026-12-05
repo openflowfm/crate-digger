@@ -17,7 +17,8 @@
     "dev": "scripts/dev.sh",
     "dev:zen": "ZEN_SOURCE=\"${ZEN_SOURCE:-$HOME/Code/zen}\" scripts/dev.sh",
     "build-storybook": "storybook build --quiet -o storybook-static",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "manual": "node scripts/manual.mjs"
   },
   "dependencies": {
     "@satoramoto/zen": "github:satoramoto/zen#f91b17ff838a61ea5e361bab2c54c08ee08225c9",

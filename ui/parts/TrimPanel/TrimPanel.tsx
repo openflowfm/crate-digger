@@ -91,7 +91,7 @@ export function TrimPanel({ find, sel, playhead, playing, live, onSel, onSeek, o
       <Text role="body" weight="strong" className="cd-mono" data-point={which}>{clockMs(sel[which])}</Text>
       <span className="cd-nudges">
         {NUDGES.map(([sym, by]) => (
-          <Button key={sym} size="icon" variant="quiet" label={sym} title={`Move ${which} ${by > 0 ? '+' : ''}${by} s`} onPress={() => onSel(which, sel[which] + by)} />
+          <Button key={sym} size="icon" variant="quiet" icon={<span aria-hidden="true">{sym}</span>} title={`Move ${which} ${by > 0 ? '+' : ''}${by} s`} onPress={() => onSel(which, sel[which] + by)} />
         ))}
       </span>
       <Button variant="quiet" compact label="Set to playhead" onPress={() => onSel(which, playhead ?? (which === 'start' ? 0 : d))} />

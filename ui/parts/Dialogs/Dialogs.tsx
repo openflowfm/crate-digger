@@ -88,7 +88,7 @@ export function SettingsDialog({ freesoundKey, onSave, onClose, onBeep }: { free
       <div className="cd-dialog">
         <label className="cd-field">
           <Text role="label" weight="strong">Freesound API key</Text>
-          <input className="cd-input" type="text" value={key} spellCheck={false} autoComplete="off" onChange={(e) => setKey(e.target.value)} />
+          <input className="cd-input" type="text" aria-label="Freesound API key" value={key} spellCheck={false} autoComplete="off" onChange={(e) => setKey(e.target.value)} />
           <Text role="caption" tone="muted">
             Freesound has thousands of free loops and one-shots. Make a free account at freesound.org, get a key at freesound.org/apiv2/apply and paste it here. It's saved only on this computer.
           </Text>

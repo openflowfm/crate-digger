@@ -1,5 +1,5 @@
 import { expect, userEvent } from 'storybook/test';
-import { appMeta, type Story, results, album, chords, loop, tape, stab, opened, ui, button } from './kit';
+import { appMeta, type Story, results, album, chords, loop, tape, stab, opened, ui, button, toast } from './kit';
 
 export default { ...appMeta, title: 'Crate-Digger/Trim' };
 
@@ -40,7 +40,7 @@ export const AddToCrate: Story = {
   play: async ({ canvasElement }) => {
     const c = ui(canvasElement);
     await userEvent.click(button(canvasElement, 'Add section to crate'));
-    await expect(await c.findByText('✓ Added 0:41–0:49 to your crate')).toBeVisible();
+    await toast(canvasElement, '✓ Added 0:41–0:49 to your crate');
     await expect(c.getByRole('button', { name: 'Export 1 sample' })).toBeVisible();
   },
 };

@@ -1,6 +1,6 @@
 import { expect, userEvent } from 'storybook/test';
 import { withCrate } from '../../../model/fixtures';
-import { appMeta, type Story, album, ui, button } from './kit';
+import { appMeta, type Story, album, ui, button, toast } from './kit';
 
 export default { ...appMeta, title: 'Crate-Digger/Live' };
 
@@ -11,6 +11,6 @@ export const SendTheCrate: Story = {
   args: { initial: withCrate({ live: true }) },
   play: async ({ canvasElement }) => {
     await userEvent.click(button(canvasElement, 'Send 3 to Live'));
-    await expect(await ui(canvasElement).findByText('✓ Sent 3 to Live, in the next empty Session slot')).toBeVisible();
+    await toast(canvasElement, '✓ Sent 3 to Live, in the next empty Session slot');
   },
 };
