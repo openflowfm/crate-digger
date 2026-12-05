@@ -1,5 +1,6 @@
-.cd-row { min-width: 0; container-type: inline-size; border-bottom: 1px solid var(--border); }
-.cd-row[data-open] { background: var(--surface-1); }
+.cd-row { min-width: 0; container-type: inline-size; }
+.cd-row + .cd-row { box-shadow: inset 0 var(--border-width) 0 var(--border); }
+.cd-row[data-open] { background: color-mix(in oklab, var(--text-1) 3%, transparent); }
 .cd-rowmain {
   display: grid;
   grid-template-columns: auto minmax(10rem, 1fr) minmax(80px, 160px) 3.5em 5.5em auto;
@@ -9,7 +10,7 @@
   cursor: pointer;
   border-radius: var(--radius-control);
 }
-.cd-rowmain:hover { background: var(--surface-2); }
+.cd-rowmain:hover { background: color-mix(in oklab, var(--text-1) 5%, transparent); }
 .cd-rowmain:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .cd-rowinfo { min-width: 0; display: grid; gap: 2px; }
 .cd-rowmeta > .cd-lic { flex-shrink: 0; }
@@ -22,3 +23,5 @@
   .cd-rowmain { grid-template-columns: auto minmax(0, 1fr) 3.5em auto auto; }
   .cd-rowmain > .cd-mini { display: none; }
 }
+/* The small waveform sits in a groove. */
+.cd-rowmain > .cd-mini { padding: 2px var(--space-2); box-sizing: border-box; height: 32px; border-radius: var(--radius-input); background: var(--mat-well-texture), var(--mat-well-fill); box-shadow: var(--mat-well-shadow); }

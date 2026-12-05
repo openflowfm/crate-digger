@@ -3,10 +3,8 @@
   align-items: center;
   gap: var(--space-3);
   padding: 0 var(--space-4);
-  background: var(--surface-1);
-  border-top: 1px solid var(--border);
 }
 .cd-pinfo { display: grid; min-width: 0; width: 240px; }
 .cd-ptime { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.cd-progress { flex: 1; height: 4px; border-radius: var(--radius-pill); background: var(--surface-3); overflow: hidden; }
-.cd-progress > div { height: 100%; background: var(--action); }
+.cd-progress { flex: 1; height: 6px; overflow: hidden; }
+.cd-progress > div { height: 100%; border-radius: inherit; --lit: var(--action); background: var(--lit); box-shadow: var(--mat-lit-glow); }

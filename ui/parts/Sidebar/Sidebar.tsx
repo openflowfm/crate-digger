@@ -1,4 +1,4 @@
-import { Checkbox, Text } from '@satoramoto/zen';
+import { Checkbox, Surface, Text } from '@satoramoto/zen';
 import { SOURCE_NAMES, SOURCE_ORDER } from '../../model/fixtures';
 import type { SourceId } from '../../model/types';
 import { LogoIcon } from '../Icons/Icons';
@@ -24,7 +24,7 @@ export function Sidebar({ on, crateCount, stemCount, sources, onNav, onSource }:
     </button>
   );
   return (
-    <nav className="cd-side" aria-label="Crate-Digger">
+    <Surface as="nav" layer="base" radius="card" className="cd-side" aria-label="Crate-Digger">
       <button className="cd-brand" onClick={() => onNav('home')}>
         <LogoIcon size="heading" />
         <Text role="body" weight="strong">Crate-Digger</Text>
@@ -47,6 +47,6 @@ export function Sidebar({ on, crateCount, stemCount, sources, onNav, onSource }:
           })}
         </div>
       )}
-    </nav>
+    </Surface>
   );
 }

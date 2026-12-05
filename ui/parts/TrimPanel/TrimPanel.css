@@ -1,4 +1,5 @@
-.cd-trim { display: grid; gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-4); }
+.cd-trim { display: grid; gap: var(--space-3); margin: 0 var(--space-2) var(--space-2); padding: var(--mat-plate-inset); padding-top: var(--space-3); }
+.cd-readout { display: inline-flex; align-items: center; height: var(--control-h); padding: 0 var(--space-2); border-radius: var(--radius-input); }
 .cd-trimhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-3); }
 .cd-srclink { margin-left: auto; }
 .cd-viewbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
@@ -13,15 +14,13 @@
   gap: var(--space-2) var(--space-3);
   align-items: baseline;
   padding: var(--space-3);
-  border-radius: var(--radius-card);
-  background: var(--surface-2);
 }
 .cd-sure {
   font-size: var(--size-caption);
   padding: 0 var(--space-2);
   border-radius: var(--radius-pill);
   color: var(--cd-sure);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--cd-sure) 45%, transparent);
+  box-shadow: inset 0 0 0 var(--border-width) color-mix(in oklab, var(--cd-sure) 45%, transparent);
 }
 .cd-sure[data-sure='high'] { --cd-sure: var(--success); }
 .cd-sure[data-sure='medium'] { --cd-sure: var(--accent); }

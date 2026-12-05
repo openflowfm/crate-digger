@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Text } from '@satoramoto/zen';
+import { Button, Surface, Text } from '@satoramoto/zen';
 import logo from '../../../app/img/logo.svg';
 import { crateItem, findOf, SOURCE_ORDER, trackOf } from '../../model/fixtures';
 import { stemItems, useCrateDigger, type Action } from '../../model/store';
@@ -89,7 +89,7 @@ function Results({ s, d }: { s: AppState; d: Dispatch }) {
               <Text role="label" tone="muted">{s.mine.length} from your computer</Text>
               <Button variant="quiet" compact label="Add more…" onPress={() => d({ type: 'add-files' })} />
             </div>
-            <div className="cd-rows">{s.mine.map((f) => <Row key={f.id} f={f} s={s} d={d} />)}</div>
+            <Surface layer="base" radius="card" className="cd-rows">{s.mine.map((f) => <Row key={f.id} f={f} s={s} d={d} />)}</Surface>
           </>
         )}
         {(s.query || !s.mine.length) && (
@@ -104,7 +104,7 @@ function Results({ s, d }: { s: AppState; d: Dispatch }) {
         ) : !s.query ? (
           s.mine.length ? null : <Text role="label" tone="muted">Search above to dig for sounds.</Text>
         ) : visible.length ? (
-          <div className="cd-rows">{visible.map((f) => <Row key={f.id} f={f} s={s} d={d} />)}</div>
+          <Surface layer="base" radius="card" className="cd-rows">{visible.map((f) => <Row key={f.id} f={f} s={s} d={d} />)}</Surface>
         ) : (
           <Text role="label" tone="muted">Nothing found. Try fewer or simpler words, like “jazz piano”.</Text>
         )}
@@ -130,11 +130,11 @@ function Done({ s, d }: { s: AppState; d: Dispatch }) {
     <main className="cd-done">
       <Text role="display" as="h1">Crate exported</Text>
       <Text role="body" tone="muted">Saved into your export folder. The next export goes there too.</Text>
-      <div className="cd-tree">
+      <Surface material="screen" radius="card" className="cd-tree">
         <Text role="label" tone="accent" className="cd-mono">~/Music/{r.folder}/</Text>
         {r.written.map((w) => <Text key={w} role="label" className="cd-mono">{w}</Text>)}
         {r.credits && <Text role="label" tone="muted" className="cd-mono">credits.txt</Text>}
-      </div>
+      </Surface>
       <div><Button variant="primary" strong label="New dig" onPress={() => d({ type: 'new-dig' })} /></div>
     </main>
   );
@@ -159,7 +159,7 @@ export function App({ initial }: { initial: AppState }) {
   const exportTitle = s.exportItems?.[0]?.stem ? `Export ${exportItems.length} stem${exportItems.length === 1 ? '' : 's'}` : s.exportItems ? 'Export this section' : `Export ${exportItems.length} sample${exportItems.length === 1 ? '' : 's'}`;
   const last = findOf(s, s.lastPlayedId);
   return (
-    <div className="cd-app">
+    <Surface layer="ground" radius="none" className="cd-app">
       <Sidebar
         on={nav}
         crateCount={s.crate.length}
@@ -170,9 +170,9 @@ export function App({ initial }: { initial: AppState }) {
       />
       <div className="cd-main">
         {s.screen !== 'home' && (
-          <header className="cd-top">
+          <Surface as="header" layer="base" radius="card" className="cd-top">
             <SearchBar value={s.query} onInput={(text) => d({ type: 'query', text })} onDig={() => d({ type: 'dig' })} />
-          </header>
+          </Surface>
         )}
         {s.screen === 'home' && <Home s={s} d={d} />}
         {s.screen === 'results' && <Results s={s} d={d} />}
@@ -220,7 +220,7 @@ export function App({ initial }: { initial: AppState }) {
         />
       )}
       {s.settingsOpen && <SettingsDialog freesoundKey={s.freesoundKey} onSave={(key) => d({ type: 'freesound-key', key })} onClose={() => d({ type: 'settings', open: false })} onBeep={beep} />}
-      <div className="cd-toast" role="status" data-show={!!s.toast || undefined}>{s.toast}</div>
-    </div>
+      <Surface layer="top" className="cd-toast" role="status" data-show={!!s.toast || undefined}>{s.toast}</Surface>
+    </Surface>
   );
 }
