@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Text } from '@satoramoto/zen';
+import { Button, Surface, Text } from '@satoramoto/zen';
 import logo from '../../../app/img/logo.svg';
 import { crateItem, findOf, SOURCE_ORDER, trackOf } from '../../model/fixtures';
 import { stemItems, useCrateDigger, type Action } from '../../model/store';
@@ -31,8 +31,14 @@ function Home({ s, d }: { s: AppState; d: Dispatch }) {
     <main className="cd-home">
       <img src={logo} alt="" width={300} height={190} />
       <Text role="display" as="h1" className="cd-wordmark">Crate-Digger</Text>
-      <SearchBar big value={s.query} onInput={(text) => d({ type: 'query', text })} onDig={() => d({ type: 'dig' })} />
-      <Button variant="quiet" label="Or add your own files" onPress={() => d({ type: 'add-files' })} />
+      <Text role="body" tone="muted" className="cd-tagline">Describe a sound. Dig the free archives. Keep the part you want.</Text>
+      <Surface layer="float" radius="card" className="cd-composer">
+        <SearchBar big value={s.query} onInput={(text) => d({ type: 'query', text })} onDig={() => d({ type: 'dig' })} />
+        <div className="cd-homefoot">
+          <Text role="caption" tone="muted"><kbd className="cd-kbd">↵</kbd> to dig</Text>
+          <Button variant="quiet" compact label="Or add your own files" onPress={() => d({ type: 'add-files' })} />
+        </div>
+      </Surface>
     </main>
   );
 }
@@ -130,17 +136,17 @@ function Done({ s, d }: { s: AppState; d: Dispatch }) {
     <main className="cd-done">
       <Text role="display" as="h1">Crate exported</Text>
       <Text role="body" tone="muted">Saved into your export folder. The next export goes there too.</Text>
-      <div className="cd-tree">
+      <Surface material="screen" radius="card" className="cd-tree">
         <Text role="label" tone="accent" className="cd-mono">~/Music/{r.folder}/</Text>
         {r.written.map((w) => <Text key={w} role="label" className="cd-mono">{w}</Text>)}
         {r.credits && <Text role="label" tone="muted" className="cd-mono">credits.txt</Text>}
-      </div>
+      </Surface>
       <div><Button variant="primary" strong label="New dig" onPress={() => d({ type: 'new-dig' })} /></div>
     </main>
   );
 }
 
-/** Crate-Digger, on zen: the sidebar, the screen you're on, the crate, the player and the dialogs. */
+/** Crate-Digger, on zen: the sidebar on the ground, and one panel holding the screen you're on, with the player floating over its foot. */
 export function App({ initial }: { initial: AppState }) {
   const { state: s, dispatch: d } = useCrateDigger(initial);
   const [stemPlaying, setStemPlaying] = useState<{ job: string; stem: string } | null>(null);
@@ -159,7 +165,7 @@ export function App({ initial }: { initial: AppState }) {
   const exportTitle = s.exportItems?.[0]?.stem ? `Export ${exportItems.length} stem${exportItems.length === 1 ? '' : 's'}` : s.exportItems ? 'Export this section' : `Export ${exportItems.length} sample${exportItems.length === 1 ? '' : 's'}`;
   const last = findOf(s, s.lastPlayedId);
   return (
-    <div className="cd-app">
+    <Surface layer="ground" radius="none" className="cd-app">
       <Sidebar
         on={nav}
         crateCount={s.crate.length}
@@ -168,12 +174,13 @@ export function App({ initial }: { initial: AppState }) {
         onNav={onNav}
         onSource={(id, on) => d({ type: 'source', id, on })}
       />
-      <div className="cd-main">
+      <Surface layer="base" radius="card" className="cd-panel">
         {s.screen !== 'home' && (
           <header className="cd-top">
             <SearchBar value={s.query} onInput={(text) => d({ type: 'query', text })} onDig={() => d({ type: 'dig' })} />
           </header>
         )}
+      <div className="cd-main">
         {s.screen === 'home' && <Home s={s} d={d} />}
         {s.screen === 'results' && <Results s={s} d={d} />}
         {s.screen === 'done' && s.result && <Done s={s} d={d} />}
@@ -205,6 +212,7 @@ export function App({ initial }: { initial: AppState }) {
         )}
       </div>
       <PlayerBar find={last} playing={!!s.playingId && s.playingId === s.lastPlayedId} playhead={s.playhead} onPlay={() => last && d({ type: 'play', id: last.id })} />
+      </Surface>
       {s.exportOpen && (
         <ExportDialog
           title={exportTitle}
@@ -220,7 +228,7 @@ export function App({ initial }: { initial: AppState }) {
         />
       )}
       {s.settingsOpen && <SettingsDialog freesoundKey={s.freesoundKey} onSave={(key) => d({ type: 'freesound-key', key })} onClose={() => d({ type: 'settings', open: false })} onBeep={beep} />}
-      <div className="cd-toast" role="status" data-show={!!s.toast || undefined}>{s.toast}</div>
-    </div>
+      <Surface layer="top" className="cd-toast" role="status" data-show={!!s.toast || undefined}>{s.toast}</Surface>
+    </Surface>
   );
 }

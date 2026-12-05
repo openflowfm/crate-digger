@@ -1,10 +1,9 @@
+/* The sidebar stands straight on the room's ground: no plate of its own. */
 .cd-side {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: var(--space-4) var(--space-2);
-  background: var(--surface-1);
-  border-right: 1px solid var(--border);
+  padding: var(--space-3) var(--space-1) var(--space-2) var(--space-2);
   overflow-y: auto;
 }
 .cd-brand, .cd-nav {
@@ -12,26 +11,32 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
   cursor: pointer;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-input);
 }
-.cd-brand { padding: var(--space-1) var(--space-3) var(--space-4); }
-.cd-nav { height: calc(var(--control-h) + var(--space-1)); padding: 0 var(--space-3); color: var(--text-2); font-size: var(--size-label); font-weight: var(--weight-medium, 500); }
-.cd-nav:hover { background: var(--surface-2); color: var(--text-1); }
-.cd-nav[data-on] { background: var(--selected); color: var(--selected-text); }
+.cd-brand { padding: var(--space-1) var(--space-3) var(--space-4); gap: var(--space-2); }
+.cd-nav { height: 36px; padding: 0 var(--space-3); color: var(--text-2); font-size: var(--size-label); font-weight: var(--weight-medium, 500); transition: background 0.12s, color 0.12s; }
+.cd-nav > svg { flex: none; color: var(--text-3); transition: color 0.12s; }
+.cd-nav:hover { background: color-mix(in oklab, var(--text-1) 5%, transparent); color: var(--text-1); }
+/* Where you are: a soft plate under the label, no colour. The gold is kept for what plays and what you press. */
+.cd-nav[data-on] { background: var(--layer-raised-texture), var(--layer-raised-fill); box-shadow: var(--layer-raised-edge); color: var(--text-1); }
+.cd-nav[data-on] > svg, .cd-nav:hover > svg { color: var(--text-1); }
 .cd-nav:focus-visible, .cd-brand:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .cd-count {
   margin-left: auto;
   min-width: 20px;
-  padding: 0 6px;
+  box-sizing: border-box;
+  padding: 1px 6px;
   border-radius: var(--radius-pill);
-  background: var(--action);
-  color: var(--action-text);
+  background: var(--surface-3);
+  color: var(--text-1);
   font-size: var(--size-caption);
   font-weight: var(--weight-strong);
+  font-variant-numeric: tabular-nums;
   text-align: center;
 }
-.cd-sources { display: grid; gap: var(--space-1); margin-top: var(--space-5); }
-.cd-navlabel { padding: 0 var(--space-3) var(--space-1); }
+.cd-sources { display: grid; gap: var(--space-2); }
+.cd-navlabel { padding: var(--space-4) var(--space-3) var(--space-1); }
 .cd-source { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 0 var(--space-3); font-size: var(--size-label); }
+.cd-sidefoot { display: grid; margin-top: auto; padding-top: var(--space-4); }

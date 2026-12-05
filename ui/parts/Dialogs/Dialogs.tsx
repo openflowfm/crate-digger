@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Checkbox, Modal, Radio, Stack, Text } from '@satoramoto/zen';
+import { Button, Checkbox, Modal, Radio, Stack, Surface, Text } from '@satoramoto/zen';
 import type { ExportFormat } from '../../model/types';
 import { FolderIcon } from '../Icons/Icons';
 import './Dialogs.css';
@@ -38,11 +38,11 @@ export function ExportDialog({ title, folder, format, credits, exporting, onFold
       <div className="cd-dialog">
         <div className="cd-field">
           <Text role="label" weight="strong">Save to</Text>
-          <div className="cd-saveto">
+          <Surface material="well" radius="input" className="cd-saveto">
             <FolderIcon tone="muted" />
             <Text role="label" className="cd-mono" truncate>{folder ? `~/Music/${folder}` : 'No folder yet'}</Text>
             <Button variant="quiet" compact label={folder ? 'Change…' : 'Choose…'} disabled={busy} onPress={onFolder} />
-          </div>
+          </Surface>
           <Text role="caption" tone="muted">
             {folder
               ? 'The files go straight into this folder, next to anything already there. It stays your export folder until you change it.'
@@ -61,7 +61,7 @@ export function ExportDialog({ title, folder, format, credits, exporting, onFold
         <Checkbox checked={credits} onChange={onCredits}>Include credits.txt (where each sample came from)</Checkbox>
         {exporting && (
           <div className="cd-exportprogress" role="status">
-            <div className="cd-progress"><div style={{ width: `${(exporting.done / exporting.total) * 100}%` }} /></div>
+            <Surface material="well" radius="pill" className="cd-progress"><div style={{ width: `${(exporting.done / exporting.total) * 100}%` }} /></Surface>
             <Text role="caption" tone="muted">Saving {Math.min(exporting.done + 1, exporting.total)} of {exporting.total}</Text>
           </div>
         )}

@@ -1,0 +1,21 @@
+.cd-play {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  color: var(--text-1);
+  cursor: pointer;
+  transition: scale 0.12s, filter 0.12s;
+}
+.cd-play[data-big] { width: 40px; height: 40px; }
+.cd-play > svg { width: 14px; height: 14px; }
+.cd-play[data-big] > svg { width: 16px; height: 16px; }
+/* The triangle sits a hair right of centre, where the eye puts it. */
+.cd-play:not([data-playing]) > svg { translate: 1px 0; }
+.cd-play:hover { filter: brightness(1.25); }
+.cd-play:active { scale: 0.94; }
+.cd-play[data-playing] { --lit: var(--action); background: var(--lit); color: var(--action-text); box-shadow: var(--mat-lit-glow); }
+.cd-play:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
