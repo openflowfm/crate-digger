@@ -4,12 +4,12 @@ Search free sound archives, listen to what turns up, grab the parts you like, an
 
 ## Starting it
 
-1. Double-click **Start Crate-Digger.command**.
+1. Double-click **Start Crate-Digger.command**. (The other two launchers, **Develop Crate-Digger** and **Start Storybook**, are for working on the app: see [Working on it](#working-on-it).)
    - The first time, macOS may say it can't check the file. If so, right-click it, choose **Open**, then **Open** again.
 2. A small Terminal window opens and Crate-Digger opens in Google Chrome.
 3. Leave the Terminal window open while you dig. Close it when you're done.
 
-Exports are plain WAV files, saved straight into your **export folder**, with no new folder made each time. The first time you export, you pick that folder (the window starts in your Music folder). After that, every export goes there without asking, in every version of Crate-Digger (browser, Mac app and Live device). Press **Change…** in the Export window to pick a different one. The folder is remembered in `~/Library/Application Support/Crate-Digger/settings.json`. A file that's already there is never overwritten: the new one gets `-2`, `-3`... added to its name. `credits.txt` is added to with each export, not replaced. Crate-Digger's background helper does the saving (`saving.rb` for the browser version, `live/save-host.js` for the Mac app and Live device).
+Exports are plain WAV files, saved straight into your **export folder**, with no new folder made each time. The first time you export, you pick that folder (the window starts in your Music folder). After that, every export goes there without asking, in every version of Crate-Digger (browser, Mac app and Live device). Press **Change…** in the Export window to pick a different one. The folder is remembered in `~/Library/Application Support/Crate-Digger/settings.json`. A file that's already there is never overwritten: the new one gets `-2`, `-3`... added to its name. `credits.txt` is added to with each export, not replaced. Crate-Digger's background helper does the saving (`server/saving.rb` for the browser version, `live/save-host.js` for the Mac app and Live device).
 
 ## Using it
 
@@ -75,20 +75,36 @@ Openverse already includes Freesound sounds. A free Freesound key gets you Frees
 
 ## Where things live (for your friend)
 
-- `index.html` is the page.
-- `img/logo.svg` is the logo on the home page (a drawing you can edit in any SVG editor).
-- `style.css` holds the colors and layout.
-- `js/sources.js` searches Internet Archive, Wikimedia Commons, Openverse and Freesound.
-- `js/waveform.js` loads and draws waveforms, and lines up exact cuts on long MP3s.
-- `js/analysis.js` works out the key, scale and BPM.
-- `js/stems.js` draws the Stem separation screen. `stems.rb` (browser version) and `live/stems-host.js` (Live device and Mac app) run mix[flow]'s engine.
-- `js/export.js` cuts sections and writes WAV files.
-- `js/app.js` draws the screens and handles the buttons.
+The app itself is in the `app` folder. Everything around it (the browser helper, the Mac app, the Live device and Storybook) uses that folder as it is.
+
+- `app/index.html` is the page.
+- `app/img/logo.svg` is the logo on the home page (a drawing you can edit in any SVG editor).
+- `app/style.css` holds the colors and layout.
+- `app/js/sources.js` searches Internet Archive, Wikimedia Commons, Openverse and Freesound.
+- `app/js/waveform.js` loads and draws waveforms, and lines up exact cuts on long MP3s.
+- `app/js/analysis.js` works out the key, scale and BPM.
+- `app/js/stems.js` draws the Stem separation screen. `server/stems.rb` (browser version) and `live/stems-host.js` (Live device and Mac app) run mix[flow]'s engine.
+- `app/js/export.js` cuts sections and writes WAV files.
+- `app/js/app.js` draws the screens and handles the buttons.
 - `live/build-device.rb` writes the Max for Live device (`Crate-Digger.amxd`) and installs it with a copy of the app.
 - `live/crate-digger-helper.js` runs inside the device (Node for Max). It serves the app on `127.0.0.1:8418` and saves the WAVs you send.
 - `live/crate-digger-live.js` runs in the device's `[js]` object and uses the Live API (`create_audio_clip`) to place clips.
 
-It's plain HTML and JavaScript, with no build step and nothing to install. The launcher runs `server.rb` with the Ruby that comes with macOS, serving the files on `localhost:8417` with caching turned off, so a normal reload always picks up code changes.
+- `server/server.rb` is the browser version's helper. It serves the `app` folder (and only that) on `localhost:8417`, and does the saving and stem separation.
+- `stories/` holds the Storybook stories, and `.storybook/` its setup (see below).
+
+The app is plain HTML and JavaScript, with no build step and nothing to install. The launcher runs `server/server.rb` with the Ruby that comes with macOS, serving the files with caching turned off, so a normal reload always picks up code changes.
+
+## Working on it
+
+Two more launchers are for working on Crate-Digger rather than digging. Both need Node (`mise install` in this folder sets it up), and the first run installs the packages.
+
+- **Develop Crate-Digger.command** starts the app and Storybook together and opens both. Close its window to stop them. `npm run dev` does the same from a terminal.
+- **Start Storybook.command** opens Storybook on its own (`npm run storybook`), on `localhost:6006`.
+
+Storybook shows the whole app as it ships (**Crate-Digger › App**), plus [Zen](https://github.com/satoramoto/zen), the design system that Crate-Digger's parts are moving onto. Its toolbar switches Zen's theme pack, light or dark mode, and each facet. Inside Storybook the app has no helper behind it, so search works but saving, Jamendo results and stem separation don't.
+
+To work on Zen and Crate-Digger together, run `npm run dev:zen` (it expects zen at `~/Code/zen`, or set `ZEN_SOURCE`). It links that checkout, so Zen's source hot-reloads, and shows Zen's own Storybook inside this one. The next plain `npm install` puts the pinned Zen back.
 
 ## No sound?
 
