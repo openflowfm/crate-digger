@@ -21,7 +21,7 @@
     "manual": "node scripts/manual.mjs"
   },
   "dependencies": {
-    "@satoramoto/zen": "github:satoramoto/zen#f91b17ff838a61ea5e361bab2c54c08ee08225c9",
+    "@satoramoto/zen": "github:satoramoto/zen#ffca9c0ceb607b08200e2c59098626cafe2dfcbc",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },

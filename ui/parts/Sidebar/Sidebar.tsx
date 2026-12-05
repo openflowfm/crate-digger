@@ -1,7 +1,8 @@
-import { Checkbox, Text } from '@satoramoto/zen';
+import { Checkbox, Surface, Text } from '@satoramoto/zen';
 import { SOURCE_NAMES, SOURCE_ORDER } from '../../model/fixtures';
 import type { SourceId } from '../../model/types';
-import { LogoIcon } from '../Icons/Icons';
+import { CrateIcon, HomeIcon, LogoIcon, SettingsIcon, StemsIcon } from '../Icons/Icons';
+import type { ReactNode } from 'react';
 import './Sidebar.css';
 
 export type NavId = 'home' | 'crate' | 'stems' | 'settings';
@@ -17,22 +18,23 @@ export function Sidebar({ on, crateCount, stemCount, sources, onNav, onSource }:
   onNav: (id: NavId) => void;
   onSource: (id: Src, on: boolean) => void;
 }) {
-  const item = (id: NavId, label: string, count?: number) => (
+  const item = (id: NavId, label: string, icon: ReactNode, count?: number) => (
     <button className="cd-nav" data-on={on === id || undefined} aria-current={on === id ? 'page' : undefined} onClick={() => onNav(id)}>
+      {icon}
       <span>{label}</span>
       {count ? <span className="cd-count">{count}</span> : null}
     </button>
   );
   return (
-    <nav className="cd-side" aria-label="Crate-Digger">
+    <Surface as="nav" layer="ground" radius="none" className="cd-side" aria-label="Crate-Digger">
       <button className="cd-brand" onClick={() => onNav('home')}>
         <LogoIcon size="heading" />
         <Text role="body" weight="strong">Crate-Digger</Text>
       </button>
-      {item('home', 'Home')}
-      {item('crate', 'Crate', crateCount)}
-      {item('stems', 'Stem separation', stemCount)}
-      {item('settings', 'Settings')}
+      {item('home', 'Home', <HomeIcon />)}
+      <Text role="caption" tone="muted" className="cd-navlabel">Library</Text>
+      {item('crate', 'Crate', <CrateIcon />, crateCount)}
+      {item('stems', 'Stem separation', <StemsIcon />, stemCount)}
       {sources && (
         <div className="cd-sources">
           <Text role="caption" tone="muted" className="cd-navlabel">Sources</Text>
@@ -47,6 +49,7 @@ export function Sidebar({ on, crateCount, stemCount, sources, onNav, onSource }:
           })}
         </div>
       )}
-    </nav>
+      <div className="cd-sidefoot">{item('settings', 'Settings', <SettingsIcon />)}</div>
+    </Surface>
   );
 }

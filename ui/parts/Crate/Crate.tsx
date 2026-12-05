@@ -1,4 +1,4 @@
-import { Button, Select, Text } from '@satoramoto/zen';
+import { Button, Select, Surface, Text } from '@satoramoto/zen';
 import { clock } from '../../model/store';
 import type { AppState, CrateItem } from '../../model/types';
 import { CloseIcon } from '../Icons/Icons';
@@ -20,13 +20,13 @@ export function Crate({ items, live, liveWhere, onRemove, onAddFiles, onStems, o
   onLiveAll?: () => void;
 }) {
   return (
-    <aside className="cd-crate" id="crate" aria-label="Your crate">
+    <Surface as="aside" layer="raised" radius="card" className="cd-crate" id="crate" aria-label="Your crate">
       <Text role="heading" as="h2">Your crate</Text>
       {items.length === 0 && (
         <Text role="label" tone="muted">Empty. Add loops or grab sections of records and they land here. You can also drop audio files onto the window.</Text>
       )}
       {items.length > 0 && (
-        <ul className="cd-crateitems">
+        <Surface as="ul" material="well" radius="input" className="cd-crateitems">
           {items.map((c, i) => (
             <li key={c.key} className="cd-crateitem">
               <div>
@@ -36,19 +36,19 @@ export function Crate({ items, live, liveWhere, onRemove, onAddFiles, onStems, o
               <Button size="icon" variant="quiet" title="Remove from crate" icon={<CloseIcon />} onPress={() => onRemove(i)} />
             </li>
           ))}
-        </ul>
+        </Surface>
       )}
       <div className="cd-cratebtns">
         <Button variant="secondary" label="Add your own files…" onPress={onAddFiles} />
         {live && (
-          <div className="cd-livebox">
+          <Surface material="well" radius="input" className="cd-livebox">
             <Select label="Send to Live puts clips" items={['in the next empty Session slot', 'in the Arrangement, at the playhead']} index={liveWhere === 'arrangement' ? 1 : 0} onChange={(i) => onLiveWhere?.(i ? 'arrangement' : 'session')} />
             {items.length > 0 && <Button variant="secondary" label={`Send ${items.length} to Live`} onPress={() => onLiveAll?.()} />}
-          </div>
+          </Surface>
         )}
         {items.some((c) => !c.stem) && <Button variant="secondary" label="Separate stems…" onPress={onStems} />}
         {items.length > 0 && <Button variant="primary" strong label={`Export ${items.length} sample${items.length > 1 ? 's' : ''}`} onPress={onExport} />}
       </div>
-    </aside>
+    </Surface>
   );
 }

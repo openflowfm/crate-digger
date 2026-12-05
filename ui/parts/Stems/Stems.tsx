@@ -1,4 +1,4 @@
-import { Button, Checkbox, Select, Stack, Text } from '@satoramoto/zen';
+import { Button, Checkbox, Select, Stack, Surface, Text } from '@satoramoto/zen';
 import { STEM_LABELS, STEM_MODELS } from '../../model/fixtures';
 import { clock, stemItems } from '../../model/store';
 import type { CrateItem, StemJob } from '../../model/types';
@@ -15,7 +15,7 @@ function FromCrate({ crate, jobs, onQueue, onAddFiles }: { crate: CrateItem[]; j
   const jobFor = (c: CrateItem) => jobs.find((j) => j.item.key === c.key);
   const waiting = items.filter((c) => !jobFor(c));
   return (
-    <section className="cd-card">
+    <Surface as="section" layer="raised" radius="card" className="cd-card">
       <div className="cd-cardhead">
         <div>
           <Text role="label" weight="strong">From your crate</Text>
@@ -44,7 +44,7 @@ function FromCrate({ crate, jobs, onQueue, onAddFiles }: { crate: CrateItem[]; j
           })}
         </ul>
       )}
-    </section>
+    </Surface>
   );
 }
 
@@ -71,7 +71,7 @@ export function StemJobCard({ job, engineOk, live, playing, onModel, onRun, onCa
   const kept = stemItems(job).length;
   const secs = Math.max(5, Math.round(len / model.speed + 6));
   return (
-    <section className="cd-card" data-state={job.state}>
+    <Surface as="section" layer="raised" radius="card" className="cd-card" data-state={job.state}>
       <div className="cd-cardhead">
         <div>
           <Text role="label" weight="strong">{it.title}</Text>
@@ -88,7 +88,7 @@ export function StemJobCard({ job, engineOk, live, playing, onModel, onRun, onCa
       )}
       {job.state === 'running' && (
         <div className="cd-stemrun" role="status">
-          <div className="cd-bar"><div style={{ width: `${Math.round(job.done * 100)}%` }} /></div>
+          <Surface material="well" radius="pill" className="cd-bar"><div style={{ width: `${Math.round(job.done * 100)}%` }} /></Surface>
           <Text role="caption" tone="muted">{job.stage} · {Math.round(job.done * 100)}%</Text>
           <Button variant="quiet" compact label="Cancel" onPress={onCancel} />
         </div>
@@ -106,7 +106,7 @@ export function StemJobCard({ job, engineOk, live, playing, onModel, onRun, onCa
                   {STEM_LABELS[s.name] ?? s.name}
                   {s.quiet && <Text role="caption" tone="muted" as="span"> almost silent</Text>}
                 </Text>
-                <div className="cd-stemwave" data-quiet={s.quiet || undefined}><MiniWave seed={seedOf(job.key + s.name)} duration={len} /></div>
+                <Surface material="well" className="cd-stemwave" data-quiet={s.quiet || undefined}><MiniWave seed={seedOf(job.key + s.name)} duration={len} /></Surface>
               </li>
             ))}
           </ul>
@@ -117,7 +117,7 @@ export function StemJobCard({ job, engineOk, live, playing, onModel, onRun, onCa
           </div>
         </>
       )}
-    </section>
+    </Surface>
   );
 }
 

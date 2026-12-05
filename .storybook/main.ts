@@ -27,7 +27,7 @@ const config: StorybookConfig = {
       dedupe: ['react', 'react-dom'],
     },
     server: zenSource ? { ...config.server, fs: { ...config.server?.fs, allow: ['.', zenSource] } } : config.server,
-    cacheDir: 'node_modules/.vite/storybook',
+    cacheDir: zenSource ? 'node_modules/.vite/storybook-zen' : 'node_modules/.vite/storybook',
   }),
 };
 

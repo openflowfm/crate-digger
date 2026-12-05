@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Select, Stack, Text } from '@satoramoto/zen';
+import { Button, Select, Stack, Surface, Text } from '@satoramoto/zen';
 import { sourceName, trackOf } from '../../model/fixtures';
 import { clock, clockMs } from '../../model/store';
 import type { Analysis, Find, Selection } from '../../model/types';
@@ -15,7 +15,7 @@ export function AnalysisView({ analysis }: { analysis?: Analysis }) {
   if (!analysis) return <Text role="caption" tone="muted">Key and BPM appear once the waveform has loaded.</Text>;
   const { key: k, tempo: t } = analysis;
   return (
-    <div className="cd-analysis">
+    <Surface material="screen" radius="card" className="cd-analysis">
       <Text role="caption" tone="muted" className="cd-plabel">Key</Text>
       <div>
         <Stack direction="row" gap={2} align="center" wrap>
@@ -39,7 +39,7 @@ export function AnalysisView({ analysis }: { analysis?: Analysis }) {
           </>
         )}
       </div>
-    </div>
+    </Surface>
   );
 }
 
@@ -88,7 +88,7 @@ export function TrimPanel({ find, sel, playhead, playing, live, onSel, onSeek, o
   const point = (which: 'start' | 'end') => (
     <div className="cd-point">
       <Text role="caption" tone="muted" className="cd-plabel">{which === 'start' ? 'Start' : 'End'}</Text>
-      <Text role="body" weight="strong" className="cd-mono" data-point={which}>{clockMs(sel[which])}</Text>
+      <Surface as="span" material="screen" className="cd-readout"><Text role="body" weight="strong" className="cd-mono" data-point={which}>{clockMs(sel[which])}</Text></Surface>
       <span className="cd-nudges">
         {NUDGES.map(([sym, by]) => (
           <Button key={sym} size="icon" variant="quiet" icon={<span aria-hidden="true">{sym}</span>} title={`Move ${which} ${by > 0 ? '+' : ''}${by} s`} onPress={() => onSel(which, sel[which] + by)} />
@@ -121,7 +121,7 @@ export function TrimPanel({ find, sel, playhead, playing, live, onSel, onSeek, o
         {point('end')}
         <div className="cd-point">
           <Text role="caption" tone="muted" className="cd-plabel">Length</Text>
-          <Text role="body" weight="strong" className="cd-mono">{clockMs(sel.end - sel.start)}</Text>
+          <Surface as="span" material="screen" className="cd-readout"><Text role="body" weight="strong" className="cd-mono">{clockMs(sel.end - sel.start)}</Text></Surface>
           <Text role="caption" tone="muted">Playhead <span className="cd-mono">{clockMs(playhead ?? 0)}</span></Text>
         </div>
       </div>
