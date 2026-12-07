@@ -13,6 +13,23 @@ const saving = require('./save-host.js').makeSaver(async (start) => {
   return r.canceled ? null : r.filePaths[0];
 });
 
+// Your sample folders in the sidebar (see folders-host.js), picked with the Mac's folder window.
+const fs = require('fs');
+const { Readable } = require('stream');
+const folderHost = require('./folders-host.js');
+const folders = folderHost.makeFolders(async (start) => {
+  const r = await dialog.showOpenDialog(win, { title: 'Choose a folder of your samples', defaultPath: start, buttonLabel: 'Add folder', properties: ['openDirectory'] });
+  return r.canceled ? null : r.filePaths[0];
+});
+function folderFile(req, info) {
+  const r = folderHost.rangeOf(req.headers.get('range'), info.size);
+  const head = { 'Content-Type': info.type, 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store' };
+  if (r === 'bad') return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + info.size } });
+  if (!r) return new Response(Readable.toWeb(fs.createReadStream(info.file)), { status: 200, headers: Object.assign(head, { 'Content-Length': String(info.size) }) });
+  return new Response(Readable.toWeb(fs.createReadStream(info.file, r)), { status: 206,
+    headers: Object.assign(head, { 'Content-Range': `bytes ${r.start}-${r.end}/${info.size}`, 'Content-Length': String(r.end - r.start + 1) }) });
+}
+
 const WEB = path.join(__dirname, 'web');
 app.setName('Crate-Digger');
 
@@ -51,18 +68,26 @@ app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(
 app.whenReady().then(() => {
   protocol.handle('app', (req) => {
     const here = new URL(req.url);
-    // Jamendo files can't be read by a web page directly, so the app fetches them here.
-    // Only Jamendo addresses are passed through.
+    // Jamendo files, the UCSB Cylinder Archive (its search pages and its audio) and the sample
+    // pack ZIPs (SampleRadar's, and Goldbaby's on MediaFire) can't be read by a web page
+    // directly, so the app fetches them here. Only those addresses pass.
     if (here.pathname === '/proxy') {
       let target;
       try { target = new URL(here.searchParams.get('url')); } catch (e) { return new Response('Not allowed', { status: 403 }); }
-      if (target.protocol !== 'https:' || !/(^|\.)jamendo\.com$/.test(target.hostname)) return new Response('Not allowed', { status: 403 });
+      if (target.protocol !== 'https:' || !/(^|\.)jamendo\.com$|^cylinders\.library\.ucsb\.edu$|^cylinders\.s3-us-west-2\.amazonaws\.com$|^cdn\.mos\.musicradar\.com$|^(www|download\d+)\.mediafire\.com$/.test(target.hostname)) return new Response('Not allowed', { status: 403 });
       const range = req.headers.get('range');
       return net.fetch(target.href, { headers: range ? { Range: range } : {}, bypassCustomProtocolHandlers: true });
     }
     if (here.pathname.startsWith('/api/export/')) {
       return saving.handle(req.method, here.pathname, here.searchParams, async () => Buffer.from(await req.arrayBuffer())).then((r) =>
         (r ? new Response(JSON.stringify(r.json), { status: r.status, headers: { 'Content-Type': 'application/json' } }) : new Response('Not found', { status: 404 })));
+    }
+    if (here.pathname === '/api/folders' || here.pathname.startsWith('/api/folders/')) {
+      return folders.handle(req.method, here.pathname, here.searchParams).then((r) => {
+        if (!r) return new Response('Not found', { status: 404 });
+        if (r.file) return folderFile(req, r);
+        return new Response(JSON.stringify(r.json), { status: r.status, headers: { 'Content-Type': 'application/json' } });
+      });
     }
     // Stem separation with mix[flow]'s engine (see stems-host.js).
     if (here.pathname.startsWith('/api/stems/')) {

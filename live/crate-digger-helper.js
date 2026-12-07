@@ -11,6 +11,8 @@ const http = require('http');
 const https = require('https');
 const stems = require('./stems-host.js');
 const saving = require('./save-host.js').makeSaver();
+const folderHost = require('./folders-host.js');
+const folders = folderHost.makeFolders(); // your sample folders in the sidebar
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -92,13 +94,14 @@ async function handleSend(req, res, url) {
   send(res, 200, { ok: live.ok, message: live.message, file });
 }
 
-// Jamendo files can't be read by a web page directly, so the app asks for them here.
-// Only Jamendo addresses are passed through.
-const JAMENDO = /(^|\.)jamendo\.com$/;
+// Jamendo files, the UCSB Cylinder Archive (its search pages and its audio) and the sample
+// pack ZIPs (SampleRadar's, and Goldbaby's on MediaFire) can't be read by a web page
+// directly, so the app asks for them here. Only those addresses pass.
+const PROXY_HOSTS = /(^|\.)jamendo\.com$|^cylinders\.library\.ucsb\.edu$|^cylinders\.s3-us-west-2\.amazonaws\.com$|^cdn\.mos\.musicradar\.com$|^(www|download\d+)\.mediafire\.com$/;
 function proxy(req, res, target, hops = 0) {
   let u;
   try { u = new URL(target); } catch (e) { return send(res, 403, 'Not allowed', 'text/plain'); }
-  if (u.protocol !== 'https:' || !JAMENDO.test(u.hostname) || hops > 3) return send(res, 403, 'Not allowed', 'text/plain');
+  if (u.protocol !== 'https:' || !PROXY_HOSTS.test(u.hostname) || hops > 3) return send(res, 403, 'Not allowed', 'text/plain');
   const headers = req.headers.range ? { Range: req.headers.range } : {};
   https.get(u, { headers }, (up) => {
     if (up.statusCode >= 300 && up.statusCode < 400 && up.headers.location) {
@@ -118,6 +121,14 @@ const server = http.createServer((req, res) => {
   if (url.pathname.startsWith('/api/export/')) {
     saving.handle(req.method, url.pathname, url.searchParams, () => readBody(req, 1024 * 1024 * 1024))
       .then((r) => (r ? send(res, r.status, r.json) : send(res, 404, 'Not found', 'text/plain')));
+    return;
+  }
+  if (url.pathname === '/api/folders' || url.pathname.startsWith('/api/folders/')) {
+    folders.handle(req.method, url.pathname, url.searchParams).then((r) => {
+      if (!r) return send(res, 404, 'Not found', 'text/plain');
+      if (r.file) return folderHost.pipeFile(req, res, r);
+      send(res, r.status, r.json);
+    });
     return;
   }
   if (url.pathname.startsWith('/api/stems/')) {

@@ -4,6 +4,7 @@ require 'webrick'
 require 'net/http'
 require_relative 'stems'
 require_relative 'saving'
+require_relative 'folders'
 
 port = (ARGV[0] || 8417).to_i
 # Only the app's own files (../app) are served: not the repo, its .git or this helper's source.
@@ -17,14 +18,15 @@ server.mount_proc('/') do |req, res|
   WEBrick::HTTPServlet::FileHandler.new(server, root).service(req, res)
   res['Cache-Control'] = 'no-store'
 end
-# Jamendo files can't be read by a web page directly, so the app asks for them here.
-# Only Jamendo addresses are passed through.
-JAMENDO = /(\A|\.)jamendo\.com\z/
+# Jamendo files, the UCSB Cylinder Archive (its search pages and its audio) and the sample
+# pack ZIPs (SampleRadar's, and Goldbaby's on MediaFire) can't be read by a web page
+# directly, so the app asks for them here. Only those addresses pass.
+PROXY_HOSTS = /(\A|\.)jamendo\.com\z|\Acylinders\.library\.ucsb\.edu\z|\Acylinders\.s3-us-west-2\.amazonaws\.com\z|\Acdn\.mos\.musicradar\.com\z|\A(www|download\d+)\.mediafire\.com\z/
 server.mount_proc('/proxy') do |req, res|
   res['Cache-Control'] = 'no-store'
   target = (URI(req.query['url'].to_s) rescue nil)
   3.times do
-    unless target.is_a?(URI::HTTPS) && target.host =~ JAMENDO
+    unless target.is_a?(URI::HTTPS) && target.host =~ PROXY_HOSTS
       res.status = 403; res.body = 'Not allowed'; break
     end
     http = Net::HTTP.new(target.host, 443)
@@ -46,6 +48,8 @@ end
 # Stem separation with mix[flow]'s engine (see stems.rb).
 # Saving exports for pages that can't pick a folder themselves (see saving.rb).
 server.mount_proc('/api/export') { |req, res| Saving.serve(req, res) }
+# Your sample folders in the sidebar (see folders.rb).
+server.mount_proc('/api/folders') { |req, res| Folders.serve(server, req, res) }
 server.mount_proc('/api/stems') { |req, res| Stems.serve(req, res) }
 at_exit { Stems.stop_all }
 trap('INT') { server.shutdown }

@@ -4,12 +4,13 @@
 const SHORT_SAMPLE_SECONDS = 30;
 
 const state = {
-  screen: 'search',            // search | results | done
+  screen: 'search',            // search | results | folder | stems | done
   query: '',
+  speech: false,               // "Spoken word & speeches": search for talking, not music
   loading: false,
   errors: [],                  // messages about sources that didn't answer
   finds: [],
-  sourceOn: { ia: true, wm: true, ov: true, fs: true },
+  sourceOn: { ia: true, wm: true, ov: true, cdj: true, ucsb: true, nasa: true, sr: true, gb: true, eu: true, fs: true },
   openId: null,                // the find whose "Grab section" panel is open
   sel: {},                     // find id -> { start, end }
   view: {},                    // find id -> { start, end } of the zoomed waveform
@@ -19,6 +20,10 @@ const state = {
   exportItems: null,           // set when exporting one section instead of the crate           // shown in the bottom player bar
   crate: [],
   mine: [],                    // your own files (js/local.js), shown above the results
+  folders: null,               // your sample folders in the sidebar (js/folders.js); null = this copy can't read folders
+  folderView: null,            // the folder whose sounds are showing
+  folderFilter: '',
+  folderLimit: 100,
   stems: { engine: null, jobs: [] }, // Stem separation (js/stems.js)
   exportOpen: false,
   exporting: null,             // { done, total, message }
@@ -28,7 +33,9 @@ const state = {
   credits: true,
   settingsOpen: false,
   freesoundKey: localStorage.getItem('freesoundKey') || '',
-  live: false,                 // true when running inside the Max for Live device
+  europeanaKey: localStorage.getItem('europeanaKey') || '',
+  live: false,                 // true inside the Max for Live device or the VST3/AU plugin
+  host: 'live',                // 'live' (Max for Live device) or 'plugin' (VST3/AU in any DAW)
   liveWhere: localStorage.getItem('liveWhere') || 'session' // session | arrangement
 };
 
@@ -41,7 +48,7 @@ let stopAt = null; // when playing a section, stop here
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
-const findById = (id) => state.finds.find((f) => f.id === id) || state.mine.find((f) => f.id === id);
+const findById = (id) => state.finds.find((f) => f.id === id) || state.mine.find((f) => f.id === id) || folderFinds.get(id);
 const trackOf = (f) => f.tracks[f.trackIndex] || null;
 const durationOf = (f) => (trackOf(f) && trackOf(f).duration) || f.duration || null;
 const isShort = (f) => f.resolved && durationOf(f) != null && durationOf(f) <= SHORT_SAMPLE_SECONDS && f.tracks.length <= 1;
@@ -49,6 +56,8 @@ const isShort = (f) => f.resolved && durationOf(f) != null && durationOf(f) <= S
 const playable = (f) => !f.resolveError && !(f.resolved && !f.tracks.length);
 const canExport = () => true; // every sound can be added and exported
 const sourceById = (id) => SOURCES.find((s) => s.id === id);
+// A source that needs an API key is only searched once its key is in Settings.
+const hasKey = (s) => !s.needsKey || !!state[s.keyName];
 
 // ---------- Searching ----------
 async function dig() {
@@ -60,12 +69,17 @@ async function dig() {
   if (!state.folder) state.folder = safeName(text, 60);
   render();
   const q = parseQuery(text);
-  const active = SOURCES.filter((s) => !s.needsKey || state.freesoundKey);
-  const lists = await Promise.all(active.map((s) =>
-    s.search(q, 20, state.freesoundKey).catch((e) => { state.errors.push(s.name + ' didn\'t answer (' + e.message + ').'); return []; })));
-  // Mix the sources together so one doesn't bury the others.
+  q.speech = state.speech;
+  const active = SOURCES.filter(hasKey);
+  const keys = { freesound: state.freesoundKey, europeana: state.europeanaKey };
+  const [online, yours] = await Promise.all([
+    Promise.all(active.map((s) =>
+      s.search(q, 20, keys).catch((e) => { state.errors.push(s.name + ' didn\'t answer (' + e.message + ').'); return []; }))),
+    folderSearch(q).catch(() => [])]);   // your sample folders (js/folders.js)
+  // Mix the sources together so one doesn't bury the others; your folders first.
+  const lists = yours.concat(online);
   const mixed = [];
-  for (let i = 0; i < 20; i++) lists.forEach((l) => { if (l[i]) mixed.push(l[i]); });
+  for (let i = 0, n = Math.max(0, ...lists.map((l) => l.length)); i < n; i++) lists.forEach((l) => { if (l[i]) mixed.push(l[i]); });
   state.finds = mixed;
   state.loading = false;
   render();
@@ -112,7 +126,9 @@ async function togglePlay(id, mode, at) {
   if (!(await ensureResolved(f))) return;
   const t = trackOf(f);
   if (!t) return;
-  if (audio.src !== t.url) audio.src = t.url;
+  const src = await trackSrc(t).catch((e) => { setStatus(id, 'Couldn\'t load: ' + e.message, true); return null; });
+  if (!src) return;
+  if (audio.src !== src) audio.src = src;
   const sel = state.sel[id];
   stopAt = null;
   // mode: 'section' plays the selection from the start point; 'end' plays just the last
@@ -405,18 +421,23 @@ const ICON = {
   play: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg>',
   pause: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="4" height="12" fill="currentColor"/><rect x="9" y="2" width="4" height="12" fill="currentColor"/></svg>',
   logo: '<svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="none" stroke="#E2B13C" stroke-width="2"/><circle cx="14" cy="14" r="4" fill="#E2B13C"/></svg>',
+  folder: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h4.5l1.5 1.5h7v8h-13z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
   search: '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
 };
 
 // Left column, like a music app's library sidebar.
 function sidebar() {
   const nav = (act, label, on, extra) => `<button class="nav${on ? ' on' : ''}" data-act="${act}">${label}${extra || ''}</button>`;
-  const sources = state.screen === 'results' ? `<div class="navlabel">Sources</div>` + SOURCES.map((s) => {
+  const online = state.screen === 'results' ? SOURCES.map((s) => {
     const n = state.finds.filter((f) => f.source === s.id && playable(f)).length;
-    const off = s.needsKey && !state.freesoundKey;
+    const off = !hasKey(s);
     return `<label class="check navcheck ${off ? 'disabled' : ''}"><input type="checkbox" data-act="source" data-id="${s.id}" ${state.sourceOn[s.id] ? 'checked' : ''} ${off ? 'disabled' : ''}>
       <span>${s.name}</span><span class="muted small" data-srccount="${s.id}">${off ? 'needs key' : n}</span></label>`;
   }).join('') : '';
+  // Your sample folders (js/folders.js) come first, on every screen; the archives show
+  // once you've searched.
+  const yours = foldersNav();
+  const sources = yours || online ? `<div class="navlabel">Sources</div>${yours}${yours && online ? '<div class="navgap"></div>' : ''}${online}` : '';
   return `<nav class="side">
     <a href="#" class="brand" data-act="home">${ICON.logo}<span>Crate-Digger</span></a>
     ${nav('home', 'Home', state.screen === 'search')}
@@ -433,7 +454,13 @@ function topbar() {
       <label class="sr" for="q2">Search</label>
       <span class="searchicon" aria-hidden="true">${ICON.search}</span>
       <input id="q2" name="q" type="text" value="${esc(state.query)}" placeholder="Search free archives" autocomplete="off">
-      <button class="primary">Dig</button></form></header>`;
+      <button class="primary">Dig</button></form>${speechToggle()}</header>`;
+}
+
+// Tick to look for speeches, interviews, sermons, poetry and old radio instead of music.
+function speechToggle() {
+  return `<label class="check speechtoggle" title="Search for talking (speeches, interviews, sermons, lectures, poetry, old radio) instead of music">
+    <input type="checkbox" data-act="speech" ${state.speech ? 'checked' : ''}><span>Spoken word &amp; speeches</span></label>`;
 }
 
 function searchScreen() {
@@ -445,7 +472,7 @@ function searchScreen() {
       <input id="q1" name="q" type="text" value="${esc(state.query)}" placeholder="dusty 1970s jazz piano chords" autocomplete="off" autofocus>
       <button class="primary">Dig</button>
     </form>
-    <button class="chip homeadd" data-act="local-add">Or add your own files</button>
+    <div class="homeopts">${speechToggle()}<button class="chip" data-act="local-add">Or add your own files</button></div>
   </main>`;
 }
 
@@ -471,7 +498,7 @@ function licTag(l) {
 
 function resultRow(f) {
   const d = durationOf(f);
-  const meta = [f.sourceName, f.creator, f.year, f.tracks.length > 1 ? f.tracks.length + ' tracks' : '']
+  const meta = [f.sourceName, f.creator, f.year, f.packCount ? (f.tracks.length || f.packCount) + ' sounds' : f.tracks.length > 1 ? f.tracks.length + ' tracks' : '']
     .filter(Boolean).map(esc).join(' · ');
   const open = state.openId === f.id;
   const id = esc(f.id);
@@ -503,9 +530,19 @@ function grabPanel(f) {
   ensureSel(f);
   const s = state.sel[f.id], v = state.view[f.id];
   const id = esc(f.id);
-  const tracks = f.tracks.length > 1 ? `<label class="field">Track
-      <select data-act="track" data-id="${id}">${f.tracks.map((t, i) =>
-        `<option value="${i}" ${i === f.trackIndex ? 'selected' : ''}>${esc(t.title)}${t.duration ? ' (' + clock(t.duration) + ')' : ''}</option>`).join('')}</select></label>` : '';
+  // Sample packs group their sounds by folder (Kicks, Loops/90bpm…).
+  const option = (t, i) => `<option value="${i}" ${i === f.trackIndex ? 'selected' : ''}>${esc(t.title)}${t.duration ? ' (' + clock(t.duration) + ')' : ''}</option>`;
+  let options = '';
+  if (f.tracks.some((t) => t.folder)) {
+    let folder = null;
+    f.tracks.forEach((t, i) => {
+      if (t.folder !== folder) { options += (folder !== null ? '</optgroup>' : '') + `<optgroup label="${esc(t.folder || f.title)}">`; folder = t.folder; }
+      options += option(t, i);
+    });
+    options += '</optgroup>';
+  } else options = f.tracks.map(option).join('');
+  const tracks = f.tracks.length > 1 ? `<label class="field">${f.packCount ? 'Sound' : 'Track'}
+      <select data-act="track" data-id="${id}">${options}</select></label>` : '';
   const nudges = (which) => [['nudge-big-back', '«', '-0.1 s'], ['nudge-back', '‹', '-0.01 s'], ['nudge-fwd', '›', '+0.01 s'], ['nudge-big-fwd', '»', '+0.1 s']]
     .map(([act, sym, amt]) => `<button class="nudge" data-act="${act}" data-which="${which}" data-id="${id}" title="Move ${which} ${amt}" aria-label="Move ${which} ${amt}">${sym}</button>`).join('');
   const zooms = [['all', 'Whole clip'], ['sel', 'Selection'], ['start', 'Start'], ['end', 'End'], ['out', '−'], ['in', '+']]
@@ -540,7 +577,7 @@ function grabPanel(f) {
       <button class="secondary" data-act="play-end" data-id="${id}">${ICON.play} Play end</button>
       <button class="secondary" data-act="stop" data-id="${id}">Stop</button>
       <button class="secondary push" data-act="separate" data-id="${id}" title="Split this section into vocals, drums, bass and the rest, with mix[flow]">Separate stems</button>
-      ${state.live ? `<button class="secondary" data-act="live-section" data-id="${id}">Send to Live</button>` : ''}
+      ${state.live ? `<button class="secondary" data-act="live-section" data-id="${id}">Send to ${dawName()}</button>` : ''}
       <button class="secondary" data-act="export-one" data-id="${id}">Export section</button>
       ${f.local ? `<button class="secondary" data-act="add-whole" data-id="${id}">${state.crate.some((c) => c.findId === f.id && c.whole) ? '✓ Whole file in crate' : 'Add whole file'}</button>` : ''}
       <button class="primary" data-act="add-section" data-id="${id}">Add section to crate</button>
@@ -560,7 +597,7 @@ function resultsScreen() {
   return `<div class="results">
     <main class="list">
       ${mine}
-      ${state.query || !state.mine.length ? `<div class="listhead"><h1 data-findcount>${state.loading ? 'Digging' : !state.query ? 'No search yet' : visible.length + ' finds'}</h1>${state.query ? `<span class="muted">for “${esc(state.query)}”</span>` : ''}</div>` : ''}
+      ${state.query || !state.mine.length ? `<div class="listhead"><h1 data-findcount>${state.loading ? 'Digging' : !state.query ? 'No search yet' : visible.length + ' finds'}</h1>${state.query ? `<span class="muted">for “${esc(state.query)}”${state.speech ? ' · spoken word' : ''}</span>` : ''}</div>` : ''}
       ${state.errors.map((e) => `<p class="warn">${esc(e)}</p>`).join('')}
       ${body}
     </main>
@@ -583,9 +620,16 @@ function crateColumn() {
   </aside>`;
 }
 
-// ---------- Send to Live (only inside the Max for Live device) ----------
+// ---------- Send to Live / your DAW (only inside the Live device or the plugin) ----------
+// In the Live device, sounds become clips on its track. In the VST3/AU plugin, they go
+// into the strip at the bottom of the plugin window, to drag into any track.
+const dawName = () => (state.host === 'plugin' ? 'DAW' : 'Live');
 function liveBox() {
   const n = state.crate.length;
+  if (state.host === 'plugin') return `<div class="livebox">
+    <p class="muted small">Send to DAW puts sounds in the strip at the bottom of this window. Drag them from there into any track.</p>
+    ${n ? `<button class="secondary wide" data-act="live-all">Send ${n} to DAW</button>` : ''}
+  </div>`;
   return `<div class="livebox">
     <label class="field small">Send to Live puts clips
       <select data-act="live-where">
@@ -596,9 +640,10 @@ function liveBox() {
   </div>`;
 }
 
-// Cut the sound, hand the WAV to the device's helper, and say where Live put it.
+// Cut the sound, hand the WAV to the helper, and say where it went. In the plugin, the
+// plugin window is told about the file so it can offer it for dragging.
 async function sendToLive(item, i) {
-  toast('Sending “' + item.title + '” to Live…');
+  toast('Sending “' + item.title + '” to ' + dawName() + '…');
   try {
     const { wav } = await renderSection(item, FORMATS[state.format]);
     const name = fileName(i || 0, item).replace(/^\d+_/, '');
@@ -606,10 +651,11 @@ async function sendToLive(item, i) {
     const qs = new URLSearchParams({ name, clip, where: state.liveWhere, folder: safeName(state.query || 'crate-digger', 60) });
     const res = await fetch('/api/send?' + qs, { method: 'POST', body: wav });
     const r = await res.json().catch(() => ({ ok: false, message: 'The device didn\'t answer (HTTP ' + res.status + ').' }));
-    toast(r.ok ? '✓ ' + item.title + ': ' + r.message : 'Not sent to Live: ' + r.message, 6000);
+    if (r.ok && r.file && state.host === 'plugin' && window.__JUCE__ && window.__JUCE__.backend) window.__JUCE__.backend.emitEvent('crateDiggerDrag', { file: r.file, name: clip });
+    toast(r.ok ? '✓ ' + item.title + ': ' + r.message : 'Not sent to ' + dawName() + ': ' + r.message, 6000);
     return r.ok;
   } catch (e) {
-    toast('Not sent to Live: ' + (e.message || String(e)), 6000);
+    toast('Not sent to ' + dawName() + ': ' + (e.message || String(e)), 6000);
     return false;
   }
 }
@@ -617,7 +663,7 @@ async function sendAllToLive() {
   const items = state.crate.slice();
   let ok = 0;
   for (let i = 0; i < items.length; i++) if (await sendToLive(items[i], i)) ok++;
-  if (ok === items.length) toast('✓ Sent ' + ok + ' to Live');
+  if (ok === items.length) toast('✓ Sent ' + ok + ' to ' + dawName() + (state.host === 'plugin' ? '. Drag them from the strip below.' : ''));
 }
 
 function exportDialog() {
@@ -653,6 +699,9 @@ function settingsDialog() {
     <label class="field">Freesound API key
       <input type="text" name="fskey" value="${esc(state.freesoundKey)}" autocomplete="off" spellcheck="false"></label>
     <p class="muted small">Freesound has thousands of free loops and one-shots. To search it, make a free account at freesound.org, then go to freesound.org/apiv2/apply to get a key and paste it here. It's saved only on this computer.</p>
+    <label class="field">Europeana API key
+      <input type="text" name="eukey" value="${esc(state.europeanaKey)}" autocomplete="off" spellcheck="false"></label>
+    <p class="muted small">Europeana has openly licensed recordings from Europe's libraries, archives and radio stations. To search it, ask for a free key at pro.europeana.eu/page/get-api (it's emailed to you), then paste it here. It's saved only on this computer.</p>
     <div class="field">Sound check
       <div class="buttons"><button type="button" class="secondary" data-act="test-beep">Play test beep</button>
       <span class="muted small">No beep? Check your Mac's volume, and that this Chrome tab isn't muted.</span></div></div>
@@ -680,7 +729,7 @@ function doneScreen() {
 function render() {
   const focusId = document.activeElement && document.activeElement.id;
   app.innerHTML = `<div class="shell">${sidebar()}<div class="main">${topbar()}` +
-    (state.screen === 'search' ? searchScreen() : state.screen === 'done' ? doneScreen() : state.screen === 'stems' ? stemsScreen() : resultsScreen()) +
+    (state.screen === 'search' ? searchScreen() : state.screen === 'done' ? doneScreen() : state.screen === 'stems' ? stemsScreen() : state.screen === 'folder' ? folderScreen() : resultsScreen()) +
     `</div></div>` + playerBar() + exportDialog() + settingsDialog();
   refreshPlayButtons();
   if (state.screen === 'stems') { drawStemThumbs(); refreshStemButtons(); }
@@ -709,6 +758,9 @@ function requestThumb(id) {
     const f2 = findById(id);
     if (!f2 || trackOf(f2) !== t) return;
     document.querySelectorAll(`canvas[data-mini="${CSS.escape(id)}"]`).forEach((c) => drawThumb(c, thumbs.get(t.url)));
+    // Sounds whose length wasn't known (your folders) learn it from the thumbnail.
+    const len = t.duration && document.querySelector(`[data-row="${CSS.escape(id)}"] .len`);
+    if (len && !len.textContent.trim()) len.textContent = clock(t.duration);
   });
 }
 // Rows open with Enter too (the space bar plays and stops, see below).
@@ -748,6 +800,8 @@ app.addEventListener('submit', (e) => {
   if (form.dataset.form === 'settings') {
     state.freesoundKey = form.fskey.value.trim();
     localStorage.setItem('freesoundKey', state.freesoundKey);
+    state.europeanaKey = form.eukey.value.trim();
+    localStorage.setItem('europeanaKey', state.europeanaKey);
     state.settingsOpen = false; render();
   }
 });
@@ -787,7 +841,7 @@ app.addEventListener('click', (e) => {
       break;
     }
     case 'show-crate':
-      if (state.screen !== 'results') { state.screen = 'results'; render(); }
+      if (state.screen !== 'results' && state.screen !== 'folder') { state.screen = 'results'; render(); }
       $('#crate') && $('#crate').scrollIntoView({ behavior: 'smooth' }); break;
     case 'grab': openGrab(id); break;
     case 'add-whole': toggleCrate(crateItemFrom(f, true)); if (state.crate.some((c) => c.findId === f.id && c.whole)) toast('✓ Added the whole file to your crate'); break;
@@ -815,6 +869,11 @@ app.addEventListener('click', (e) => {
       chooseExportFolder().then(() => render()).catch((err) => { if (err.name !== 'AbortError') { state.exportError = err.message; render(); } });
       break;
     case 'local-add': pickLocalFiles(el.dataset.to); break;
+    case 'folder-add': folderAdd(); break;
+    case 'folder-open': folderOpen(id); break;
+    case 'folder-refresh': folderOpen(id, true); break;
+    case 'folder-remove': folderRemove(id); break;
+    case 'folder-more': folderMore(); break;
     case 'separate': stemsAdd(crateItemFrom(f, false)); break;
     case 'copy-link':
       navigator.clipboard.writeText(location.origin)
@@ -831,12 +890,14 @@ app.addEventListener('input', (e) => {
   if (t.dataset.start) setSel(t.dataset.start, 'start', t.value);
   if (t.dataset.end) setSel(t.dataset.end, 'end', t.value);
   if (t.dataset.act === 'folder') state.folder = t.value;
+  if (t.dataset.act === 'folder-filter') folderFilterInput(t.value);
   if (t.name === 'q') state.query = t.value;
 });
 
 app.addEventListener('change', (e) => {
   const t = e.target, act = t.dataset.act;
   if (act && act.startsWith('stem')) stemsChange(t);
+  if (act === 'speech') { state.speech = t.checked; if (state.screen === 'results' && state.query.trim()) dig(); else render(); }
   if (act === 'source') { state.sourceOn[t.dataset.id] = t.checked; render(); }
   if (act === 'format') state.format = t.value;
   if (act === 'credits') state.credits = t.checked;
@@ -854,8 +915,9 @@ app.addEventListener('change', (e) => {
 
 render();
 
-// Inside the Max for Live device, its helper answers /api/live, and the Send to Live buttons appear.
-fetch('/api/live').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.live) { state.live = true; render(); } }).catch(() => {});
+// Inside the Max for Live device or the plugin, the helper answers /api/live, and the
+// Send to Live (or Send to DAW) buttons appear.
+fetch('/api/live').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && j.live) { state.live = true; state.host = j.host || 'live'; render(); } }).catch(() => {});
 
 // Scroll wheel on the trim waveform: scroll up/down to zoom in/out around the mouse,
 // scroll sideways (or hold Shift) to move along the record. Trackpad pinch zooms too.
