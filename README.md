@@ -11,6 +11,8 @@ Search free sound archives, listen to what turns up, grab the parts you like, an
 2. A small Terminal window opens and Crate-Digger opens in Google Chrome.
 3. Leave the Terminal window open while you dig. Close it when you're done.
 
+The upstream interface opens by default. To try the redesign, open **Settings**, check **New UI**, and press **Save**. Uncheck it and save to switch back. Crate-Digger remembers the setting on this browser or Mac app. The Mac build includes both interfaces. For the browser launcher, install the development dependencies and run `npm run build:desktop-v2` once, or start the app with `npm run app`.
+
 Exports are plain WAV files, saved straight into your **export folder**, with no new folder made each time. The first time you export, you pick that folder (the window starts in your Music folder). After that, every export goes there without asking, in every version of Crate-Digger (browser, Mac app and Live device). Press **Change…** in the Export window to pick a different one. The folder is remembered in `~/Library/Application Support/Crate-Digger/settings.json`. A file that's already there is never overwritten: the new one gets `-2`, `-3`... added to its name. `credits.txt` is added to with each export, not replaced. Crate-Digger's background helper does the saving (`server/saving.rb` for the browser version, `live/save-host.js` for the Mac app and Live device).
 
 ## Using it
@@ -128,10 +130,10 @@ The app itself is in the `app` folder.
 - `live/crate-digger-live.js` runs in the device's `[js]` object and uses the Live API (`create_audio_clip`) to place clips.
 - `plugin/` is the VST3/AU plugin. `Source/` is its C++ (JUCE): a window holding the app in a web view, plus the drag strip. `plugin-helper.js` serves the app to it and saves the WAVs you send. `build-plugin.sh` builds, installs and zips it.
 
-- `server/server.rb` is the browser version's helper. It serves the `app` folder (and only that) on `localhost:8417`, and does the saving and stem separation.
+- `server/server.rb` is the browser version's helper. It serves `app/` and the optional New UI build on `localhost:8417`, and handles saving and stem separation.
 - `stories/` holds the Storybook stories, and `.storybook/` its setup (see below).
 
-The app is plain HTML and JavaScript, with no build step and nothing to install. The launcher runs `server/server.rb` with the Ruby that comes with macOS, serving the files with caching turned off, so a normal reload always picks up code changes.
+The upstream interface is plain HTML and JavaScript and runs without a build step. The launcher runs `server/server.rb` with the Ruby that comes with macOS. The server disables caching so a reload picks up code changes.
 
 ## Working on it
 

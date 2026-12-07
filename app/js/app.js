@@ -692,6 +692,10 @@ function exportDialog() {
   </div></div>`;
 }
 
+const newUiPath = '/new-ui/index.html';
+const newUiPreference = 'crate-digger:new-ui';
+let newUiAvailable = false;
+
 function settingsDialog() {
   if (!state.settingsOpen) return '';
   return `<div class="overlay"><form class="dialog" data-form="settings">
@@ -705,6 +709,7 @@ function settingsDialog() {
     <div class="field">Sound check
       <div class="buttons"><button type="button" class="secondary" data-act="test-beep">Play test beep</button>
       <span class="muted small">No beep? Check your Mac's volume, and that this Chrome tab isn't muted.</span></div></div>
+    <div data-new-ui-option ${newUiAvailable ? '' : 'hidden'}><label class="check"><input type="checkbox" name="newUi"> New UI</label></div>
     <div class="buttons end"><button type="button" class="secondary" data-act="close-settings">Cancel</button><button class="primary">Save</button></div>
   </form></div>`;
 }
@@ -802,6 +807,11 @@ app.addEventListener('submit', (e) => {
     localStorage.setItem('freesoundKey', state.freesoundKey);
     state.europeanaKey = form.eukey.value.trim();
     localStorage.setItem('europeanaKey', state.europeanaKey);
+    if (newUiAvailable && form.newUi.checked) {
+      localStorage.setItem(newUiPreference, 'on');
+      location.replace(newUiPath);
+      return;
+    }
     state.settingsOpen = false; render();
   }
 });
@@ -914,6 +924,16 @@ app.addEventListener('change', (e) => {
 });
 
 render();
+
+fetch(newUiPath, { method: 'HEAD' }).then((response) => {
+  if (!response.ok || !response.headers.get('Content-Type')?.startsWith('text/html')) return;
+  newUiAvailable = true;
+  if (localStorage.getItem(newUiPreference) === 'on') {
+    location.replace(newUiPath);
+  } else {
+    app.querySelector('[data-new-ui-option]')?.removeAttribute('hidden');
+  }
+}).catch(() => {});
 
 // Inside the Max for Live device or the plugin, the helper answers /api/live, and the
 // Send to Live (or Send to DAW) buttons appear.

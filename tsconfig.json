@@ -9,5 +9,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": [".storybook", "stories", "ui"]
+  "include": [".storybook", "stories", "ui", "desktop/v2/renderer.tsx"]
 }

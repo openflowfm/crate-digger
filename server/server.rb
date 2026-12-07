@@ -7,8 +7,9 @@ require_relative 'saving'
 require_relative 'folders'
 
 port = (ARGV[0] || 8417).to_i
-# Only the app's own files (../app) are served: not the repo, its .git or this helper's source.
+# Serve the app and the optional New UI build from dedicated directories.
 root = File.expand_path('../app', __dir__)
+new_ui = File.expand_path('../dist/v2-renderer', __dir__)
 
 server = WEBrick::HTTPServer.new(
   Port: port, BindAddress: '127.0.0.1', DocumentRoot: root,
@@ -16,6 +17,10 @@ server = WEBrick::HTTPServer.new(
 )
 server.mount_proc('/') do |req, res|
   WEBrick::HTTPServlet::FileHandler.new(server, root).service(req, res)
+  res['Cache-Control'] = 'no-store'
+end
+server.mount_proc('/new-ui') do |req, res|
+  WEBrick::HTTPServlet::FileHandler.new(server, new_ui, FancyIndexing: false).service(req, res)
   res['Cache-Control'] = 'no-store'
 end
 # Jamendo files, the UCSB Cylinder Archive (its search pages and its audio) and the sample

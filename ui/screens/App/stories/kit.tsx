@@ -11,10 +11,10 @@ import { App } from '../App';
 /** Spread into every feature file's default export, next to its own literal title. */
 export const appMeta = {
   parameters: { layout: 'fullscreen' },
-  render: ({ initial }) => <App initial={initial} />,
+  render: ({ initial, persistCrates }) => <App initial={initial} persistCrates={persistCrates} />,
   args: { initial: initialState() },
-} satisfies Meta<{ initial: AppState }>;
-export type Story = StoryObj<Meta<{ initial: AppState }>>;
+} satisfies Meta<{ initial: AppState; persistCrates?: boolean }>;
+export type Story = StoryObj<Meta<{ initial: AppState; persistCrates?: boolean }>>;
 
 export const results = (over: Partial<AppState> = {}) => initialState({ screen: 'results', query: QUERY, finds: dug(), ...over });
 export const [album, chords, loop, tape, stab] = CATALOGUE;

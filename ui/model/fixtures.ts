@@ -63,6 +63,18 @@ export const CATALOGUE: Find[] = [
     tags: [...jazz, 'drums', 'brush'], seed: 83, trackIndex: 0, tracks: [{ title: 'jazz brush groove 96bpm', duration: 20 }],
     analysis: { key: { tonic: 'A', scale: 'Natural minor', notes: ['A', 'C', 'E'], confidence: 'low' }, tempo: { bpm: 96, confidence: 'high' } },
   },
+  {
+    id: 'fixture:side-door', source: 'ia', title: 'Side Door Break', creator: 'Room Tape', license: { tier: 'credit', text: 'CC BY 4.0' },
+    tags: ['breakbeat', 'breaks', 'drums', 'loop', 'hip', 'hop'], seed: 109, trackIndex: 0, tracks: [{ title: 'Side Door Break', duration: 9.6 }],
+  },
+  {
+    id: 'fixture:corner-dust', source: 'ov', title: 'Corner Dust', creator: 'Pocket Studies', license: { tier: 'clear', text: 'CC0' },
+    tags: ['hip', 'hop', 'beat', 'loop'], seed: 127, trackIndex: 0, tracks: [{ title: 'Corner Dust', duration: 12.8 }],
+  },
+  {
+    id: 'fixture:room-tone', source: 'wm', title: 'Room Tone No. 3', creator: 'Room Tape', license: { tier: 'clear', text: 'CC0' },
+    tags: ['texture', 'ambient', 'room', 'field'], seed: 137, trackIndex: 0, tracks: [{ title: 'Room Tone No. 3', duration: 18.1 }],
+  },
 ];
 
 /** Your own files, as if dropped on the window. */
@@ -91,7 +103,7 @@ export function crateItem(f: Find, sel: { start: number; end: number } | undefin
   const start = all ? 0 : sel!.start, end = all ? d : sel!.end;
   return {
     key: `${f.id}#${f.trackIndex}@${all ? 'all' : start.toFixed(3) + '-' + end.toFixed(3)}`,
-    findId: f.id, title: f.tracks.length > 1 ? trackOf(f).title : f.title, whole: all, start, end, local: f.source === 'mine',
+    findId: f.id, title: f.tracks.length > 1 ? trackOf(f).title : f.title, whole: all, start, end, local: f.source === 'mine', find: f,
   };
 }
 
@@ -128,7 +140,8 @@ const all = (f: Find) => ({ start: 0, end: trackOf(f).duration });
 export function initialState(over: Partial<AppState> = {}): AppState {
   return {
     screen: 'home', query: '', digging: false, finds: [], errors: [], sourceOn: { ia: true, wm: true, ov: true, fs: true }, mine: [],
-    openId: null, sel: {}, crate: [], playingId: null, lastPlayedId: null, playhead: 0,
+    openId: null, sel: {}, crate: [], activeCrateId: 'inbox', previewItem: null, recordLoops: {}, playingId: null, lastPlayedId: null, playhead: 0,
+    crates: [{ id: 'hip-hop', name: 'Hip-hop', items: [] }, { id: 'breakbeats', name: 'Breakbeats', items: [] }],
     stems: { engine: 'ready', jobs: [] }, exportOpen: false, exportItems: null, exporting: null,
     folder: null, format: 'wav44', credits: true, result: null, settingsOpen: false, freesoundKey: '',
     live: false, liveWhere: 'session', toast: null,
@@ -137,7 +150,7 @@ export function initialState(over: Partial<AppState> = {}): AppState {
 }
 
 /** Results for the usual dig. Freesound only answers with a key. */
-export const dug = (key = '') => CATALOGUE.filter((f) => f.source !== 'fs' || key);
+export const dug = (key = '') => CATALOGUE.filter((f) => f.tags.includes('jazz') && (f.source !== 'fs' || key));
 
 /** After digging, with a few things in the crate. */
 export function withCrate(over: Partial<AppState> = {}): AppState {

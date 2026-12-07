@@ -71,8 +71,15 @@ export function ExportDialog({ title, folder, format, credits, exporting, onFold
 }
 
 /** A Freesound key, and a sound check. */
-export function SettingsDialog({ freesoundKey, onSave, onClose, onBeep }: { freesoundKey: string; onSave: (key: string) => void; onClose: () => void; onBeep: () => void }) {
+export function SettingsDialog({ freesoundKey, showNewUiToggle, onSave, onClose, onBeep }: {
+  freesoundKey: string;
+  showNewUiToggle: boolean;
+  onSave: (key: string, newUi: boolean) => void;
+  onClose: () => void;
+  onBeep: () => void;
+}) {
   const [key, setKey] = useState(freesoundKey);
+  const [newUi, setNewUi] = useState(true);
   return (
     <Modal
       title="Settings"
@@ -81,7 +88,7 @@ export function SettingsDialog({ freesoundKey, onSave, onClose, onBeep }: { free
       actions={
         <>
           <Button variant="secondary" label="Cancel" onPress={onClose} />
-          <Button variant="primary" strong label="Save" onPress={() => onSave(key)} />
+          <Button variant="primary" strong label="Save" onPress={() => onSave(key, newUi)} />
         </>
       }
     >
@@ -100,6 +107,7 @@ export function SettingsDialog({ freesoundKey, onSave, onClose, onBeep }: { free
             <Text role="caption" tone="muted">No beep? Check your Mac's volume, and that this tab isn't muted.</Text>
           </Stack>
         </div>
+        {showNewUiToggle && <Checkbox checked={newUi} onChange={setNewUi}>New UI</Checkbox>}
       </div>
     </Modal>
   );

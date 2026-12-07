@@ -1,0 +1,17 @@
+.cd-room-controls {
+  position: absolute; z-index: 7; top: max(5px,env(safe-area-inset-top)); right: max(10px,env(safe-area-inset-right));
+  display: flex; color: #fff0db; filter: drop-shadow(0 1px 4px #251c24);
+}
+.cd-room-controls button {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 2px; width: 36px; height: 34px; border: none; background: transparent; color: inherit;
+  cursor: pointer; border-radius: 50%;
+}
+.cd-room-controls button:hover { background: #fff1; }
+.cd-room-controls button:focus-visible { outline: 2px solid #efd3b5; }
+.cd-room-options {
+  position: absolute; top: 36px; right: 0; width: max-content;
+  display: grid; padding: 9px 12px; border-radius: 14px; background: #282125e8;
+  backdrop-filter: blur(16px);
+}
+.cd-room-options button { width: auto; padding-inline: 8px; border-radius: 5px; gap: 8px; justify-content: flex-start; font: inherit; }

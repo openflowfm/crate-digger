@@ -1,21 +1,19 @@
-/* The player floats over the foot of the panel, the highest thing in the room short of a dialog. */
+.cd-panel:has(.cd-player) { position: relative; isolation: isolate; }
+.cd-panel:has(.cd-player) > .cd-main { scroll-padding-bottom: 80px; }
+.cd-panel:has(.cd-player) > .cd-main::after { content: ''; display: block; height: 78px; }
 .cd-player {
-  position: absolute;
-  left: 50%;
-  bottom: var(--space-4);
-  translate: -50% 0;
-  z-index: 5;
-  box-sizing: border-box;
-  width: min(760px, 100% - var(--space-4) * 2);
-  height: var(--cd-player-h);
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: 0 var(--space-4) 0 var(--space-3);
+  position: absolute; z-index: var(--cd-layer-interaction); bottom: 0; inset-inline: 0;
+  display: flex; align-items: center; gap: var(--space-3); padding: 18px var(--cd-gutter);
+  color: #fff6e8; --text-1:#fff6e8; --text-2:#ddd0c9; pointer-events: none;
+  text-shadow: 0 1px 3px #241c23;
 }
-/* Nothing played yet: a small quiet pill, out of the way. */
-.cd-player[data-empty] { width: auto; height: 32px; padding: 0 var(--space-4); border-radius: var(--radius-pill); opacity: 0.85; }
-.cd-pinfo { display: grid; min-width: 0; width: 220px; }
-.cd-ptime { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.cd-progress { flex: 1; height: 6px; overflow: hidden; }
-.cd-progress > div { height: 100%; border-radius: inherit; --lit: var(--action); background: var(--lit); box-shadow: var(--mat-lit-glow); }
+.cd-player::before {
+  content: ''; position: absolute; z-index: -1; inset: -18px 0 0;
+  background: linear-gradient(transparent,#241b237d 75%);
+  backdrop-filter: blur(12px); mask-image: linear-gradient(transparent,#000 52%);
+}
+.cd-float-play { pointer-events: auto; border: 0; background: none; color: #fff1d7; cursor: pointer; width: 40px; height: 40px; }
+.cd-pinfo { display: grid; min-width: 0; width: min(230px, 34%); }
+.cd-ptime { font: 12px var(--font-mono); }
+.cd-progress { flex: 1; height: 3px; background: #ffffff2e; border-radius: 6px; overflow: hidden; }
+.cd-progress > div { height: 100%; background: #efd1ac; }

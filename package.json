@@ -12,13 +12,15 @@
     "node": ">=26"
   },
   "scripts": {
-    "app": "/usr/bin/ruby server/server.rb \"${PORT:-8417}\"",
+    "app": "npm run build:desktop-v2 && /usr/bin/ruby server/server.rb \"${PORT:-8417}\"",
     "storybook": "storybook dev -p \"${STORYBOOK_PORT:-6006}\" --no-open",
     "dev": "scripts/dev.sh",
     "dev:zen": "ZEN_SOURCE=\"${ZEN_SOURCE:-$HOME/Code/zen}\" scripts/dev.sh",
     "build-storybook": "storybook build --quiet -o storybook-static",
     "typecheck": "tsc -p tsconfig.json",
-    "manual": "node scripts/manual.mjs"
+    "manual": "node scripts/manual.mjs",
+    "desktop:v2": "bash desktop/v2/start.sh",
+    "build:desktop-v2": "vite build --config desktop/v2/vite.config.mts"
   },
   "dependencies": {
     "@satoramoto/zen": "github:satoramoto/zen#ffca9c0ceb607b08200e2c59098626cafe2dfcbc",

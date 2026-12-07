@@ -10,7 +10,9 @@ export const FreesoundKey: Story = {
   args: { initial: results() },
   play: async ({ canvasElement }) => {
     const c = ui(canvasElement);
+    await userEvent.click(c.getByText('Sources', { selector: 'summary' }));
     await expect(c.getByText('needs key')).toBeVisible();
+    await userEvent.click(button(canvasElement, 'More room controls'));
     await userEvent.click(button(canvasElement, 'Settings'));
     await userEvent.type(await c.findByLabelText('Freesound API key'), 'demo-key-123');
     await userEvent.click(button(canvasElement, 'Save'));

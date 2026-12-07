@@ -12,6 +12,8 @@ APP="$DIST/Crate-Digger.app"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
+( source "$PROJECT/scripts/env.sh" && npm run build:desktop-v2 )
+
 # Electron (the app shell) is too big for GitHub, so the first build downloads it from
 # Electron's official releases and checks it against the checksum kept in vendor/.
 if [ ! -f "$ELECTRON_ZIP" ]; then
@@ -46,6 +48,9 @@ cp "$HERE/package.json" "$HERE/main.js" "$PROJECT/live/stems-host.js" "$PROJECT/
 cp "$WEBSRC/index.html" "$WEBSRC/style.css" "$R/web/"
 cp "$WEBSRC"/js/*.js "$R/web/js/"
 cp "$WEBSRC"/img/* "$R/web/img/"
+mkdir -p "$R/v2"
+cp "$HERE/v2/preload.cjs" "$HERE/v2/wav-drag.cjs" "$HERE/v2/drag.png" "$R/v2/"
+ditto "$DIST/v2-renderer" "$R/web/new-ui"
 
 
 echo "4/7 Naming it"

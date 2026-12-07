@@ -31,6 +31,7 @@ function folderFile(req, info) {
 }
 
 const WEB = path.join(__dirname, 'web');
+const NEW_UI_ENTRY = 'app://crate-digger/new-ui/index.html';
 app.setName('Crate-Digger');
 
 protocol.registerSchemesAsPrivileged([{
@@ -42,12 +43,15 @@ protocol.registerSchemesAsPrivileged([{
 if (!app.requestSingleInstanceLock()) app.quit();
 
 let win;
+require('./v2/wav-drag.cjs')(() => win, NEW_UI_ENTRY, path.join(__dirname, 'v2', 'drag.png'));
+
 function createWindow() {
   win = new BrowserWindow({
     width: 1320, height: 860, minWidth: 820, minHeight: 600,
     title: 'Crate-Digger', backgroundColor: '#0A0A0A', show: false,
     webPreferences: {
       contextIsolation: true, nodeIntegration: false, sandbox: true,
+      preload: path.join(__dirname, 'v2', 'preload.cjs'),
       autoplayPolicy: 'no-user-gesture-required' // sounds play even after a slow archive lookup
     }
   });
@@ -100,6 +104,10 @@ app.whenReady().then(() => {
     const rel = decodeURIComponent(here.pathname);
     const file = path.normalize(path.join(WEB, rel));
     if (!file.startsWith(WEB + path.sep)) return new Response('Not found', { status: 404 });
+    if (rel.startsWith('/new-ui/')) {
+      if (!fs.existsSync(file)) return new Response('Not found', { status: 404 });
+      return net.fetch(pathToFileURL(file).href, { headers: req.headers });
+    }
     return net.fetch(pathToFileURL(file).toString());
   });
   // Allow the folder picker used by Export.

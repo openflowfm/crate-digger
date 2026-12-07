@@ -1,0 +1,10 @@
+version = 1
+name = "Crate-Digger"
+
+[setup]
+script = ""
+
+[[actions]]
+name = "Storybook"
+icon = "run"
+command = "npm run storybook -- --host 127.0.0.1"

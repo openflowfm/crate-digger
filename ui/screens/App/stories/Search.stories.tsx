@@ -4,7 +4,7 @@ import { appMeta, type Story, results, ui, button } from './kit';
 
 export default { ...appMeta, title: 'Crate-Digger/Search' };
 
-export const Home: Story = { name: 'Home', tags: ['guide'] };
+export const Home: Story = { name: 'Home', tags: ['guide'], args: { persistCrates: true } };
 
 export const Dig: Story = {
   name: 'Dig', tags: ['trailer', 'guide'],
@@ -31,6 +31,7 @@ export const Sources: Story = {
   args: { initial: results() },
   play: async ({ canvasElement }) => {
     const c = ui(canvasElement);
+    await userEvent.click(c.getByText('Sources', { selector: 'summary' }));
     await userEvent.click(c.getByRole('checkbox', { name: 'Openverse' }));
     await expect(await c.findByRole('heading', { name: '4 finds' })).toBeVisible();
   },

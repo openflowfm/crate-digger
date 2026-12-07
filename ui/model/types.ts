@@ -37,6 +37,9 @@ export interface Find {
   /** The waveform's shape, drawn from this seed (fixtures only). */
   seed: number;
   analysis?: Analysis;
+  pageUrl?: string;
+  artworkUrl?: string;
+  audioAssetId?: string;
   /** Your own file's name. */
   fileName?: string;
 }
@@ -44,6 +47,11 @@ export interface Find {
 export interface Selection {
   start: number;
   end: number;
+}
+
+export interface LoopMarks {
+  start: number;
+  end?: number;
 }
 
 export interface CrateItem {
@@ -55,6 +63,14 @@ export interface CrateItem {
   end: number;
   local?: boolean;
   stem?: string;
+  /** Snapshot of the source and selected track for previews after another dig. */
+  find?: Find;
+}
+
+export interface NamedCrate {
+  id: string;
+  name: string;
+  items: CrateItem[];
 }
 
 export interface StemModel {
@@ -79,7 +95,7 @@ export interface StemJob {
   says?: string;
 }
 
-export type Screen = 'home' | 'results' | 'stems' | 'done';
+export type Screen = 'home' | 'results' | 'crates' | 'stems' | 'done';
 export type ExportFormat = 'wav44' | 'wav48';
 
 export interface ExportResult {
@@ -101,15 +117,21 @@ export interface AppState {
   openId: string | null;
   sel: Record<string, Selection>;
   crate: CrateItem[];
+  crates: NamedCrate[];
+  activeCrateId: string;
+  previewItem: CrateItem | null;
+  recordLoops: Record<string, LoopMarks>;
+  loopKey?: string;
   playingId: string | null;
   lastPlayedId: string | null;
   /** Seconds into what's playing. */
   playhead: number;
+  cue?: { at: number };
   stems: { engine: 'ready' | 'missing'; jobs: StemJob[] };
   exportOpen: boolean;
   /** Set when exporting a section or stems rather than the crate. */
   exportItems: CrateItem[] | null;
-  exporting: { done: number; total: number } | null;
+  exporting: { done: number; total: number; items: CrateItem[] } | null;
   folder: string | null;
   format: ExportFormat;
   credits: boolean;
